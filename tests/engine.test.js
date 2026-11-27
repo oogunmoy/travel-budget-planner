@@ -1,0 +1,288 @@
+// Engine tests. Run in a browser with tests/index.html (served over http) or with `node tests/run-node.mjs`.
+// The engine lives inline in index.html (so the planner stays a single portable file); both runners extract it.
+
+export function extractEngine(html) {
+    const m = /<script id="tbp-engine">([\s\S]*?)<\/script>/.exec(html);
+    if (!m) throw new Error('Could not find <script id="tbp-engine"> in index.html');
+    return m[1];
+}
+
+export function run(E) {
+    const results = [];
+    const test = (name, fn) => {
+        try {
+            fn();
+            results.push({ name, ok: true });
+        } catch (e) {
+            results.push({ name, ok: false, error: e && e.message ? e.message : String(e) });
+        }
+    };
+    const eq = (a, b, msg) => {
+        const A = JSON.stringify(a), B = JSON.stringify(b);
+        if (A !== B) throw new Error((msg ? msg + ': ' : '') + 'expected ' + B + ', got ' + A);
+    };
+    const ok = (v, msg) => { if (!v) throw new Error(msg || 'expected truthy'); };
+
+    const legacyFixture = () => ({
+        2026: {
+            annualBudget: 5000,
+            yearNotes: 'Big year',
+            trips: [{
+                id: 'trip_1', name: 'Paris', startLocation: 'Seattle', endLocation: '', startDate: '2026-03-01', endDate: '2026-03-05',
+                status: 'booked', pointsUsed: 100, credits: 50, notes: 'n',
+                sharedExpenses: { flights: { actual: 800, expr: '400*2' } },
+                legs: [{ id: 'leg_1', destination: 'Paris', startDate: '2026-03-01', endDate: '2026-03-05', currency: 'EUR', exchangeRate: 0.92, expenses: { food: { actual: 200 }, accommodation: { actual: 600 } }, notes: '' }]
+            }, {
+                id: 'trip_2', name: 'Old format', destination: 'Lagos', startDate: '2027-01-02', endDate: '2027-01-09', status: 'planned',
+                expenses: { flights: { actual: 1200 } }
+            }]
+        }
+    });
+
+    // ---- money expressions (bug: math in fields stored wrong numbers) ----
+    test('evalExpr handles everyday maths', () => {
+        eq(E.evalExpr('10 + 7.50').value, 17.5);
+        eq(E.evalExpr('150 x 3').value, 450);
+        eq(E.evalExpr('150 X 3').value, 450);
+        eq(E.evalExpr('2 × 3').value, 6);
+        eq(E.evalExpr('$1,200 / 4').value, 300);
+        eq(E.evalExpr('(80+20)*1.2').value, 120);
+        eq(E.evalExpr('AED 100 + 50').value, 150);
+        eq(E.evalExpr('12,50').value, 12.5, 'comma decimal');
+        eq(E.evalExpr('1,234,567').value, 1234567, 'thousands');
+        eq(E.evalExpr('$ 1,200').value, 1200, 'space after symbol');
+        eq(E.evalExpr('100 − 20').value, 80, 'unicode minus');
+        eq(E.evalExpr('6000 / 8').value, 750);
+        eq(E.evalExpr('1.2345').value, 1.23);
+        eq(E.evalExpr('3.6725', 6).value, 3.6725, 'rate precision');
+    });
+    test('evalExpr flags formulas vs plain numbers', () => {
+        eq(E.evalExpr('10+5').isExpr, true);
+        eq(E.evalExpr('15').isExpr, false);
+        eq(E.evalExpr('-5').isExpr, false);
+        eq(E.evalExpr('-5').value, -5);
+        eq(E.evalExpr('').empty, true);
+        eq(E.evalExpr('   ').value, 0);
+    });
+    test('evalExpr rejects bad input instead of guessing', () => {
+        ['abc', '10+', '5/0', '((1)', '1 2', '100 250', '10 ** 2', 'alert(1)'].forEach(s => eq(E.evalExpr(s).ok, false, s));
+    });
+    test('typing a formula one key at a time ends with the right value', () => {
+        let last = null;
+        const typed = '10+7.50';
+        for (let i = 1; i <= typed.length; i++) {
+            const r = E.evalExpr(typed.slice(0, i));
+            if (r.ok) last = r.value;
+        }
+        eq(last, 17.5);
+    });
+
+    // ---- migration ----
+    test('migrates the old year-keyed format', () => {
+        const st = E.migrate(legacyFixture());
+        eq(st.schema, 2);
+        eq(st.years[2026], { budget: 5000, notes: 'Big year' });
+        eq(st.trips.length, 2);
+        const t = st.trips[0];
+        eq([t.year, t.status, t.pointsUsed, t.credits], [2026, 'booked', 100, 50]);
+        eq(t.sharedExpenses.flights, { actual: 800, expr: '400*2' });
+        eq(t.legs[0].currency, 'EUR');
+        eq(t.legs[0].expenses.food.actual, 200);
+        eq(t.legs[0].expenses.flights.actual, 0, 'missing categories filled with 0');
+        eq(t.tasks, []);
+    });
+    test('keeps legacy trips in the year they were filed under', () => {
+        const st = E.migrate(legacyFixture());
+        eq(st.trips[1].year, 2026, 'dated 2027 but filed under 2026');
+    });
+    test('converts the oldest single-destination trips into a stop', () => {
+        const t = E.migrate(legacyFixture()).trips[1];
+        eq(t.legs.length, 1);
+        eq(t.legs[0].destination, 'Lagos');
+        eq(t.legs[0].expenses.flights.actual, 1200);
+        const noDest = E.normTrip({ name: 'x', expenses: { food: { actual: 40 } } }, 2025);
+        eq(noDest.sharedExpenses.food.actual, 40, 'expenses without a destination are kept as trip-wide');
+    });
+    test('fromLegacy only uses extra years the file lacks', () => {
+        const st = E.fromLegacy(legacyFixture(), { 2026: { annualBudget: 1, trips: [] }, 2025: { annualBudget: 900, trips: [] } });
+        eq(st.years[2026].budget, 5000);
+        eq(st.years[2025].budget, 900);
+    });
+    test('normState de-duplicates ids and fixes bad values', () => {
+        const st = E.normState({ schema: 2, trips: [{ id: 'a', name: '', status: 'weird', legs: [{ id: 'l' }, { id: 'l' }] }, { id: 'a', name: 'B' }], settings: { homeCurrency: 'eur' } });
+        ok(st.trips[0].id !== st.trips[1].id, 'trip ids unique');
+        ok(st.trips[0].legs[0].id !== st.trips[0].legs[1].id, 'leg ids unique');
+        eq(st.trips[0].name, 'Untitled trip');
+        eq(st.trips[0].status, 'planned');
+        eq(st.settings.homeCurrency, 'EUR');
+    });
+
+    // ---- storage precedence (bug: edits after Save File were lost) ----
+    test('pickNewest prefers whichever copy changed last', () => {
+        const file = Object.assign(E.migrate(legacyFixture()), { updatedAt: 100 });
+        const newer = Object.assign(E.migrate(legacyFixture()), { updatedAt: 200 });
+        const older = Object.assign(E.migrate(legacyFixture()), { updatedAt: 50 });
+        eq(E.pickNewest(file, newer).source, 'browser');
+        eq(E.pickNewest(file, newer).newerThanFile, true);
+        eq(E.pickNewest(file, older).source, 'file');
+        eq(E.pickNewest(file, Object.assign({}, newer, { updatedAt: 100 })).source, 'file', 'tie goes to the file');
+        eq(E.pickNewest(E.freshState(), older).source, 'browser', 'empty file');
+        eq(E.pickNewest(null, null).state, null);
+    });
+
+    // ---- embedding (bug: </script> in notes corrupted the saved file) ----
+    test('embedded data survives notes that contain HTML and quotes', () => {
+        const st = E.migrate(legacyFixture());
+        st.trips[0].notes = 'see </script><b>x</b> "quoted" it\'s \u2028 done';
+        st.trips[0].name = 'Mom\'s 60th "Surprise" Trip';
+        const page = '<html><body><script id="tbp-data" type="application/json">{}</script><script>var x = 1;</script></body></html>';
+        const saved = E.injectData(page, st);
+        ok(!/<\/script><b>/.test(saved), 'raw closing tag must not appear');
+        ok(saved.endsWith('<script>var x = 1;</script></body></html>'), 'rest of page untouched');
+        const back = E.migrate(E.extractData(saved));
+        eq(back.trips[0].notes, st.trips[0].notes);
+        eq(back.trips[0].name, st.trips[0].name);
+    });
+    test('extractData reads files from the previous version', () => {
+        const old = '<script id="embedded-data" type="application/json">' + JSON.stringify(legacyFixture()) + '</script>';
+        const obj = E.extractData(old);
+        ok(E.isLegacy(obj));
+        eq(E.migrate(obj).trips.length, 2);
+        eq(E.extractData('<html></html>'), null);
+    });
+    test('injectData refuses a page without the data block', () => {
+        let threw = false;
+        try { E.injectData('<html></html>', E.freshState()); } catch (e) { threw = true; }
+        ok(threw);
+    });
+
+    // ---- totals ----
+    test('trip totals subtract points and credits', () => {
+        const t = E.migrate(legacyFixture()).trips[0];
+        eq(E.tripGross(t), 1600);
+        eq(E.tripOffsets(t), 150);
+        eq(E.tripOOP(t), 1450);
+        eq(E.tripCategoryTotals(t).flights, 800);
+        eq(E.tripNights(t), 4);
+    });
+    test('year summary buckets by status and ignores the wishlist', () => {
+        const st = E.migrate(legacyFixture());
+        st.trips[1].status = 'completed';
+        st.trips.push(E.normTrip({ name: 'Dream', status: 'wishlist', year: 2026, startDate: '2026-12-01', sharedExpenses: { flights: { actual: 3000 } } }));
+        st.trips.push(E.normTrip({ name: 'Maybe', status: 'planned', year: 2026, sharedExpenses: { food: { actual: 250 } } }));
+        const s = E.yearSummary(st, 2026);
+        eq(s.byStatus, { wishlist: 3000, planned: 250, booked: 1450, completed: 1200 });
+        eq(s.projected, 2900);
+        eq(s.remaining, 2100);
+        eq(s.remainingWithWishlist, -900);
+        eq(s.tripCount, 3);
+        eq(s.counts.wishlist, 1);
+        eq(s.gross, 3050, 'wishlist excluded from gross');
+        eq(s.months[2].booked, 1450, 'March');
+        eq(s.undated, 1450, 'Lagos trip starts in 2027 and Maybe has no date');
+    });
+    test('over budget gives a negative remaining', () => {
+        const st = E.migrate(legacyFixture());
+        st.years[2026].budget = 100;
+        eq(E.yearSummary(st, 2026).remaining < 0, true);
+    });
+
+    // ---- currency ----
+    test('local-currency amounts convert and re-convert when the rate changes', () => {
+        const l = E.normLeg({ currency: 'AED', exchangeRate: 3.6725, expenses: { food: { actual: 100, local: 367.25 }, flights: { actual: 50 } } });
+        eq(E.toHome(367.25, 3.6725), 100);
+        eq(E.toLocal(100, 3.6725), 367.25);
+        l.exchangeRate = 3.5;
+        E.reconvertLeg(l);
+        eq(l.expenses.food.actual, 104.93);
+        eq(l.expenses.flights.actual, 50, 'amounts typed in the home currency stay put');
+    });
+
+    // ---- dates, sorting, search ----
+    test('trip dates follow the stops', () => {
+        const t = E.normTrip({ name: 'x', legs: [{ startDate: '2026-05-04', endDate: '2026-05-08' }, { startDate: '2026-05-01', endDate: '2026-05-03' }, { startDate: '2026-05-08' }] });
+        E.syncTripDatesFromLegs(t);
+        eq([t.startDate, t.endDate], ['2026-05-01', '2026-05-08']);
+    });
+    test('fmtRange reads naturally', () => {
+        eq(E.fmtRange('2027-04-01', '2027-04-04'), 'Apr 1 – 4, 2027');
+        eq(E.fmtRange('2027-04-28', '2027-05-03'), 'Apr 28 – May 3, 2027');
+        eq(E.fmtRange('2026-12-28', '2027-01-03'), 'Dec 28, 2026 – Jan 3, 2027');
+        eq(E.fmtRange('2027-04-01', ''), 'Apr 1, 2027');
+        eq(E.fmtRange('', ''), '');
+        eq(E.daysBetween('2026-03-07', '2026-03-09'), 2, 'across a DST change');
+        eq(E.yearOfDate('0002-02-20'), null, 'half-typed years are ignored');
+        eq(E.yearOfDate('2027-02-20'), 2027);
+    });
+    test('sortTrips puts undated trips last and sorts by cost', () => {
+        const a = E.normTrip({ name: 'A', startDate: '2026-06-01', sharedExpenses: { food: { actual: 10 } } });
+        const b = E.normTrip({ name: 'B', sharedExpenses: { food: { actual: 99 } } });
+        const c = E.normTrip({ name: 'C', startDate: '2026-02-01', sharedExpenses: { food: { actual: 50 } } });
+        eq(E.sortTrips([a, b, c], 'date').map(t => t.name), ['C', 'A', 'B']);
+        eq(E.sortTrips([a, b, c], 'cost').map(t => t.name), ['B', 'C', 'A']);
+        eq(E.sortTrips([b, c, a], 'name').map(t => t.name), ['A', 'B', 'C']);
+    });
+    test('search matches stops, notes and to-dos', () => {
+        const t = E.normTrip({ name: 'Birthday', notes: 'yacht day', legs: [{ destination: 'Dubai, UAE' }], tasks: [{ text: 'Villa deposit' }] });
+        ok(E.matchesSearch(t, 'dubai'));
+        ok(E.matchesSearch(t, 'villa birthday'));
+        ok(E.matchesSearch(t, 'YACHT'));
+        ok(!E.matchesSearch(t, 'paris'));
+    });
+
+    // ---- coming up ----
+    test('upcomingTasks lists overdue and soon-due items across years', () => {
+        const st = E.freshState();
+        st.trips.push(E.normTrip({ name: 'Dubai', year: 2027, tasks: [
+            { id: 'k1', text: 'Villa deposit', due: '2026-11-20' },
+            { id: 'k2', text: 'Balance', due: '2026-12-15' },
+            { id: 'k3', text: 'Far away', due: '2027-03-01' },
+            { id: 'k4', text: 'Done', due: '2026-11-28', done: true },
+            { id: 'k5', text: 'No date' }
+        ] }));
+        const up = E.upcomingTasks(st, '2026-11-27', 60);
+        eq(up.map(u => u.task.id), ['k1', 'k2']);
+        eq(up[0].days, -7);
+    });
+    test('tripTimeline finds the current, next and finished trips', () => {
+        const st = E.freshState();
+        st.trips.push(E.normTrip({ name: 'Now', status: 'booked', startDate: '2026-11-25', endDate: '2026-11-30' }));
+        st.trips.push(E.normTrip({ name: 'Next', status: 'planned', startDate: '2027-04-01', endDate: '2027-04-04' }));
+        st.trips.push(E.normTrip({ name: 'Dream', status: 'wishlist', startDate: '2026-12-01' }));
+        st.trips.push(E.normTrip({ name: 'Done?', status: 'booked', startDate: '2026-10-01', endDate: '2026-10-05' }));
+        const tl = E.tripTimeline(st, '2026-11-27');
+        eq(tl.current.map(t => t.name), ['Now']);
+        eq(tl.next.name, 'Next');
+        eq(tl.toComplete.map(t => t.name), ['Done?']);
+    });
+
+    // ---- copy + merge ----
+    test('duplicateTrip makes an independent copy', () => {
+        const src = E.normTrip({ name: 'Paris', status: 'completed', legs: [{ destination: 'Paris' }], tasks: [{ text: 'pay', done: true }] });
+        const c = E.duplicateTrip(src);
+        ok(c.id !== src.id && c.legs[0].id !== src.legs[0].id && c.tasks[0].id !== src.tasks[0].id);
+        eq([c.name, c.status, c.tasks[0].done], ['Paris (copy)', 'planned', false]);
+        c.legs[0].destination = 'Lyon';
+        eq(src.legs[0].destination, 'Paris');
+    });
+    test('mergeStates adds only trips you do not already have', () => {
+        const base = E.migrate(legacyFixture());
+        const incoming = E.migrate(legacyFixture());
+        incoming.trips.push(E.normTrip({ id: 'new', name: 'New', year: 2025 }));
+        incoming.years[2025] = { budget: 800, notes: '' };
+        const r = E.mergeStates(base, incoming);
+        eq(r.added, 1);
+        eq(r.state.trips.length, 3);
+        eq(r.state.years[2025].budget, 800);
+        eq(base.trips.length, 2, 'inputs untouched');
+    });
+    test('yearsWithData ignores empty year entries', () => {
+        const st = E.freshState();
+        st.years[2024] = { budget: 0, notes: '' };
+        st.years[2025] = { budget: 10, notes: '' };
+        st.trips.push(E.normTrip({ name: 'x', year: 2027 }));
+        eq(E.yearsWithData(st), [2025, 2027]);
+    });
+
+    return results;
+}

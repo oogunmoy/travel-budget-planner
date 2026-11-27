@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Travel Budget Planner · engine tests</title>
+    <style>
+        body { font: 14px/1.5 "Segoe UI", system-ui, sans-serif; margin: 32px; background: #0a1220; color: #edf1f8; }
+        h1 { font-size: 20px; }
+        .ok { color: #3ecfc0; }
+        .fail { color: #f27d64; }
+        li { margin: 2px 0; }
+        pre { margin: 2px 0 8px 18px; color: #f27d64; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>Engine tests <span id="summary"></span></h1>
+    <p>Serve the repo over http (for example with <code>npx serve</code>) and open <code>/tests/</code>. Or run <code>node tests/run-node.mjs</code>.</p>
+    <ul id="out"></ul>
+    <script type="module">
+        import { extractEngine, run } from './engine.test.js';
+        const out = document.getElementById('out');
+        try {
+            const html = await (await fetch('../index.html', { cache: 'no-store' })).text();
+            new Function(extractEngine(html))();
+            const results = run(globalThis.TBPEngine);
+            const failed = results.filter(r => !r.ok).length;
+            for (const r of results) {
+                const li = document.createElement('li');
+                li.className = r.ok ? 'ok' : 'fail';
+                li.textContent = (r.ok ? '✓ ' : '✗ ') + r.name;
+                out.appendChild(li);
+                if (!r.ok) { const pre = document.createElement('pre'); pre.textContent = r.error; out.appendChild(pre); }
+            }
+            const s = document.getElementById('summary');
+            s.textContent = `${results.length - failed}/${results.length} passed`;
+            s.className = failed ? 'fail' : 'ok';
+            document.body.dataset.done = failed ? 'fail' : 'pass';
+        } catch (e) {
+            out.innerHTML = '<li class="fail"></li>';
+            out.firstChild.textContent = 'Could not run: ' + e.message;
+            document.body.dataset.done = 'error';
+        }
+    </script>
+</body>
+</html>
