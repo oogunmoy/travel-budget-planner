@@ -4,7 +4,7 @@
  * Your trip data is never cached here; it lives in the page's localStorage.
  * Bump CACHE when the file list changes.
  */
-const CACHE = 'travel-budget-v2';
+const CACHE = 'travel-budget-v3';
 const SHELL = [
     './',
     'index.html',

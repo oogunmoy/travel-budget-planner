@@ -283,6 +283,26 @@ export function run(E) {
         st.trips.push(E.normTrip({ name: 'x', year: 2027 }));
         eq(E.yearsWithData(st), [2025, 2027]);
     });
+    // ---- airport codes ----
+    test('placeCode knows common airports and falls back sensibly', () => {
+        eq(E.placeCode('Lagos, Nigeria'), 'LOS');
+        eq(E.placeCode('Dubai, UAE'), 'DXB');
+        eq(E.placeCode('São Paulo'), 'GRU');
+        eq(E.placeCode('New York, NY'), 'JFK');
+        eq(E.placeCode('St. Lucia'), 'STL', 'unknown place uses its first letters');
+        eq(E.placeCode('Seattle', 'bfi'), 'BFI', 'your own code wins');
+        eq(E.placeCode('lhr'), 'LHR', 'a typed code is kept');
+        eq(E.placeCode(''), '');
+    });
+    test('tripCodes gives origin, destination and stops in between', () => {
+        const t = E.normTrip({ name: 'x', startLocation: 'Seattle, WA', endLocation: 'Seattle, WA', legs: [{ destination: 'Paris, France' }, { destination: 'Rome, Italy' }] });
+        const c = E.tripCodes(t);
+        eq([c.from.code, c.to.code, c.via.map(v => v.code), c.back.code], ['SEA', 'FCO', ['CDG'], 'SEA']);
+        eq(c.to.city, 'Rome');
+        const noStops = E.tripCodes(E.normTrip({ name: 'y', startLocation: 'Seattle', endLocation: 'Tokyo' }));
+        eq(noStops.to.code, 'HND');
+        eq(E.tripCodes(E.normTrip({ name: 'z' })).from, null);
+    });
 
     return results;
 }

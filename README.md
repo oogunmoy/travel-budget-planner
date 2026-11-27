@@ -2,30 +2,33 @@
 
 Plan trips, track every cost, and see how much of your annual travel budget is left. It's a single HTML file that runs in your browser: no account, no server, no build step.
 
+The design is editorial: magazine type on paper and ink, one bold orange accent, and every trip shown as a boarding pass. There's a dark "ink" edition too.
+
 **Live version:** [oogunmoy.github.io/travel-budget-planner](https://oogunmoy.github.io/travel-budget-planner/)
 
 ## Features
 
+- **Four sections.** **Overview** (what's left, upcoming departures, what's due), **Trips** (every trip as a boarding pass), **Payments** (deposits and deadlines across all trips) and **Insights** (category breakdown, month by month, year over year). Each trip also has its own page.
+- **Boarding passes.** Airport codes are filled in for about 200 common cities (Seattle → SEA, Lagos → LOS, Dubai → DXB). Type your own code in the small box next to any place.
 - **Budget at a glance.** Set an annual budget and see what's left. A bar splits your spending into spent (completed trips), booked, planned and what's still free, with a marker when you go over.
 - **Trip status that means something.** Each trip is **Wishlist**, **Planned**, **Booked** or **Completed**. Wishlist trips don't count against your budget, but the dashboard tells you whether they'd fit.
 - **Multi-stop trips.** Each trip has trip-wide costs (like flights there and back) plus stops with their own dates, costs, currency and notes. Reorder stops by dragging or with the arrow buttons. Trip dates follow the stops.
 - **8 cost categories.** Flights, airport transfers, getting around, accommodation, food & drink, activities, travel prep, and extras & shopping.
 - **Math in any amount.** Type `10 + 7.50`, `150 x 3` or `6000 / 8`. Click back in to see or edit the formula; fields with a formula show *ƒ*. Typos are caught and the previous value is kept.
 - **Local currencies.** Give a stop a currency and exchange rate, or click **Live rate** for today's rate. You can type prices in the local currency; they're converted for your totals and re-converted if the rate changes.
-- **Payments & to-dos.** Track deposits, balances and deadlines on each trip. **Coming up** shows what's overdue or due in the next 60 days, counts down to your next trip, and reminds you to mark finished trips as completed.
+- **Payments & to-dos.** Track deposits, balances and deadlines on each trip. **Due soon** on the Overview shows what's overdue or due in the next 60 days, the **Payments** page lists everything with totals still to pay, and you're reminded to mark finished trips as completed.
 - **Points, credits and trip budgets.** Out of pocket = trip cost − points − credits. Set an optional budget per trip and watch its progress bar.
-- **Charts.** Category breakdown, month-by-month spending and year-over-year totals.
 - **Find things fast.** Search trips, places, notes and to-dos; filter by status; sort by date, cost, status or name.
 - **Undo.** Deleting a trip, stop or to-do, clearing a year, or importing can all be undone from the notification.
 - **Save anywhere.** Changes save in your browser automatically. **Save file** writes everything into the HTML file so it works on any device. JSON backups and Excel export/import are in the menu.
-- **Light and dark themes**, keyboard shortcuts, print-friendly layout, and works on phones. Installable as an app (and works offline) when opened from the live site.
+- **Paper and ink editions** (light and dark), keyboard shortcuts, print-friendly layout, and works on phones. Installable as an app (and works offline) when opened from the live site.
 
 ## How to use
 
 1. Open `index.html` in a modern browser (Edge, Chrome, Safari or Firefox), or use the live version.
 2. Set your **annual budget** in the banner.
-3. Click **New trip** (or press <kbd>N</kbd>). Give it a name, status, start, first destination and dates.
-4. Enter costs in the category tiles for the trip-wide section and for each stop. Add more stops with **Add a stop**.
+3. Click **New trip** (or press <kbd>N</kbd>). Give it a name, status, start, first destination and dates. Its page opens.
+4. Enter costs in the ledger for the trip-wide section and for each stop in the **Itinerary**. Add more stops with **Add a stop**.
 5. Add deposits and deadlines under **Payments & to-dos**.
 6. Change the status as plans firm up: Wishlist → Planned → Booked → Completed.
 
@@ -36,7 +39,7 @@ A trip counts toward the year it starts in. If you'd rather charge it to another
 | Key | Action |
 |---|---|
 | <kbd>N</kbd> | New trip |
-| <kbd>/</kbd> | Search trips |
+| <kbd>/</kbd> | Search trips (opens the Trips page) |
 | <kbd>?</kbd> | Help |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd> | Save file |
 | <kbd>Enter</kbd> in an amount | Work out the formula |
