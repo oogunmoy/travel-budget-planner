@@ -211,6 +211,7 @@
         .save-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
         .save-pill.dirty { border-color: var(--accent); color: var(--ink); }
         .save-pill.dirty .dot { background: var(--accent); animation: blink 1.6s infinite; }
+        .save-pill.busy .dot { background: var(--ink-3); animation: blink .9s infinite; }
         @keyframes blink { 50% { opacity: .25; } }
         .menu-wrap { position: relative; }
         .menu {
@@ -340,7 +341,16 @@
         .empty-note { font: italic 16px/1.5 var(--serif); color: var(--ink-3); padding: 14px 0; }
         .attn { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-top: 16px; border: 1.5px solid var(--rule); background: var(--card); font-size: 14px; }
         .attn b { font-weight: 700; }
-        .pay-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
+        .pay-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
+        .owed-mark { font: 400 18px/1 var(--serif); color: var(--accent); text-align: center; }
+        .owed-row .btn { justify-self: end; }
+        .check-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13.5px; color: var(--ink-2); cursor: pointer; }
+        .rail-lines .hot, .rail-lines .hot b { color: var(--accent); }
+        .pass-name .for { font: 700 9.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); border: 1.5px solid currentColor; padding: 3px 6px; margin-right: 8px; vertical-align: 2px; }
+        .paybacks { border-top: 1px solid var(--hair); }
+        .payback { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 110px auto 30px; gap: 16px; align-items: end; padding: 10px 0 12px; border-bottom: 1px solid var(--hair); }
+        .payback .pb-status { align-self: center; text-align: right; }
+        .payback .btn, .payback .icon-btn { align-self: center; }
         .pay-group { margin-top: 30px; }
         .pay-group h3 { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; border-bottom: 1.5px solid var(--rule); }
         .pay-group h3 .kicker { color: var(--ink); }
@@ -547,7 +557,7 @@
         .dlg-head .icon-btn { margin-left: auto; margin-top: -4px; }
         .dlg-body { padding: 18px 24px; display: grid; gap: 18px; }
         .dlg-body .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-        .dlg-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px 22px; border-top: 1px solid var(--hair); }
+        .dlg-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 24px 22px; border-top: 1px solid var(--hair); }
         .status-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; }
         .status-pick label { position: relative; }
         .status-pick input { position: absolute; opacity: 0; pointer-events: none; }
@@ -560,6 +570,23 @@
         .status-pick input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
         .confirm-body { font: 16px/1.55 var(--serif); color: var(--ink-2); }
         .import-summary { border: 1.5px solid var(--rule); padding: 12px 14px; font: 15px/1.4 var(--sans); }
+        .sync-hero { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; }
+        .sync-hero > .i { width: 42px; height: 42px; stroke-width: 1.1; color: var(--accent); }
+        .sync-hero .sync-title { display: block; font: italic 400 24px/1.15 var(--serif); margin-bottom: 8px; }
+        .sync-hero p { font: 16px/1.55 var(--serif); color: var(--ink-2); }
+        .sync-hero a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+        .sync-facts { list-style: none; margin: 0; padding: 14px 0 0; display: grid; gap: 8px; border-top: 1px solid var(--hair); }
+        .sync-facts li { position: relative; padding-left: 22px; font: 14px/1.5 var(--serif); color: var(--ink-2); }
+        .sync-facts li::before { content: '—'; position: absolute; left: 0; color: var(--accent); }
+        .sync-state { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid var(--rule); }
+        .sync-state .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--good); }
+        .sync-state.warn { border-color: var(--accent); }
+        .sync-state.warn .dot { background: var(--accent); }
+        .sync-state.busy .dot { background: var(--ink-3); animation: blink .9s infinite; }
+        .sync-state b { display: block; font: 800 11px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+        .sync-state span { font: 14px/1.4 var(--serif); color: var(--ink-3); overflow-wrap: anywhere; }
+        .sync-msg { font: 600 13px/1.5 var(--sans); color: var(--accent); }
+        .sync-actions { display: flex; flex-wrap: wrap; gap: 10px; }
         .help-dialog { width: min(820px, calc(100vw - 32px)); }
         .help { max-height: min(68vh, 640px); overflow: auto; padding: 8px 24px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 36px; }
         .help section { padding: 12px 0; border-bottom: 1px solid var(--hair); }
@@ -596,6 +623,10 @@
             .tp-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
             .tp-rail { position: static; order: -1; }
             .leg-body { padding-left: 0; }
+            .stat-row.pay-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stat-row.pay-sum .stat { border-right: 1px solid var(--hair); padding-left: 16px; border-bottom: 1px solid var(--hair); }
+            .stat-row.pay-sum .stat:nth-child(2n) { border-right: 0; }
+            .stat-row.pay-sum .stat:nth-child(2n + 1) { padding-left: 0; }
         }
         @media (max-width: 760px) {
             :root { --gutter: 16px; }
@@ -650,7 +681,15 @@
             .pay-row .date { grid-column: 2; grid-row: 2; }
             .pay-row .amt { grid-column: 3; grid-row: 1; }
             .pay-row .when { grid-column: 3; grid-row: 2; }
-            .pay-sum { grid-template-columns: minmax(0, 1fr); }
+            .pay-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .payback { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px; }
+            .payback > :nth-child(1) { grid-column: 1 / 3; }
+            .payback > :nth-child(6) { grid-column: 3; grid-row: 1; }
+            .payback > :nth-child(2) { grid-column: 1; grid-row: 2; }
+            .payback > :nth-child(3) { grid-column: 2; grid-row: 2; }
+            .payback > :nth-child(4) { grid-column: 1; grid-row: 3; text-align: left; }
+            .payback > :nth-child(5) { grid-column: 2; grid-row: 3; justify-self: end; }
+            .owed-row .btn { grid-column: 2 / 4; grid-row: 3; }
             .bar-row { grid-template-columns: 22px minmax(0, 1fr) 90px 40px; }
             .bar-row .track { grid-column: 2 / -1; grid-row: 2; }
             .months { gap: 4px; height: 160px; }
@@ -809,7 +848,7 @@
         </section>
 
         <footer class="foot">
-            <span class="kicker"><span data-icon="lock"></span>Your data stays on this device · no accounts, no tracking</span>
+            <span class="kicker"><span data-icon="lock"></span>Saved on this device · OneDrive sync is optional · no tracking</span>
             <a class="link" href="#" data-action="help">How saving works</a>
         </footer>
     </main>
@@ -888,6 +927,15 @@
         </form>
     </dialog>
 
+    <!-- OneDrive sync -->
+    <dialog id="syncDialog" aria-labelledby="syncTitle">
+        <form method="dialog">
+            <div class="dlg-head"><div><span class="kicker">Saving &amp; sync</span><h2 id="syncTitle">OneDrive sync</h2></div><button type="button" class="icon-btn" data-close aria-label="Close" data-icon="x"></button></div>
+            <div class="dlg-body" id="syncBody"></div>
+            <div class="dlg-foot"><button type="button" class="btn btn-ghost" data-action="sync-backup">Download backup</button><button type="button" class="btn btn-ghost" data-action="sync-save">Save a copy</button><button type="submit" class="btn btn-ink">Done</button></div>
+        </form>
+    </dialog>
+
     <!-- Help -->
     <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
         <form method="dialog">
@@ -933,11 +981,19 @@
                     </ul>
                 </section>
                 <section>
-                    <h3>Saving</h3>
+                    <h3>Trips for someone else</h3>
+                    <ul>
+                        <li>Paying for someone else's trip? On the trip page, fill in <b>Trip for</b> (e.g. <i>Mum</i>).</li>
+                        <li>Untick <b>Count toward my budget</b> to keep it out of your totals. It shows on the Overview as <i>Paid for others</i>.</li>
+                        <li>If someone is paying you back, add them under <b>Paybacks</b>. Money you've received comes off what the trip cost you, and anything still owed shows on the Overview and the Payments page.</li>
+                    </ul>
+                </section>
+                <section>
+                    <h3>Saving &amp; sync</h3>
                     <ul>
                         <li>Every change is saved in this browser automatically.</li>
-                        <li><b>Save file</b> writes everything into this HTML file so it works on any device. The first time, pick this same file to overwrite it.</li>
-                        <li>When you open the file, whichever copy changed most recently is used.</li>
+                        <li><b>OneDrive sync</b> (from the menu, or the save button) keeps your trips in your own OneDrive so they're on every device where you sign in. Works on the web version.</li>
+                        <li><b>Save file</b> writes everything into this HTML file so it works anywhere, even offline with no sign-in. The first time, pick this same file to overwrite it.</li>
                         <li><b>Download backup</b> saves a .json file. <b>Open backup</b> also reads older planner .html files.</li>
                     </ul>
                 </section>
@@ -951,8 +1007,8 @@
                 <section>
                     <h3>Privacy</h3>
                     <ul>
-                        <li>No accounts, servers or tracking. Your data never leaves this device.</li>
-                        <li>Only two optional requests go out: the Excel library (when you export or import a spreadsheet) and the exchange-rate lookup (when you click Live rate, which sends only the currency code).</li>
+                        <li>No servers or tracking. Your data stays in this browser unless you turn on OneDrive sync, which saves it to <i>your own</i> OneDrive and nowhere else.</li>
+                        <li>Other optional requests: the Microsoft sign-in library (only for sync), the Excel library (when you export or import a spreadsheet) and the exchange-rate lookup (when you click Live rate, which sends only the currency code).</li>
                     </ul>
                 </section>
             </div>
@@ -1155,6 +1211,17 @@
         };
     }
 
+    // Money someone is paying you back for a trip (a parent, friends' share, an employer).
+    function normPayback(p) {
+        p = p || {};
+        return {
+            id: str(p.id) || uid('pay'),
+            from: str(p.from),
+            amount: round2(Math.max(0, num(p.amount))),
+            received: round2(Math.max(0, num(p.received)))
+        };
+    }
+
     // fallbackYear is the legacy year bucket the trip was stored under (respected over its dates).
     function normTrip(t, fallbackYear) {
         t = t || {};
@@ -1173,10 +1240,13 @@
             budget: round2(num(t.budget)),
             pointsUsed: round2(num(t.pointsUsed)),
             credits: round2(num(t.credits)),
+            forWho: str(t.forWho).trim(),
+            counts: t.counts !== false,
             notes: str(t.notes),
             sharedExpenses: normCells(t.sharedExpenses),
             legs: Array.isArray(t.legs) ? t.legs.map(normLeg) : [],
-            tasks: Array.isArray(t.tasks) ? t.tasks.map(normTask) : []
+            tasks: Array.isArray(t.tasks) ? t.tasks.map(normTask) : [],
+            paybacks: Array.isArray(t.paybacks) ? t.paybacks.map(normPayback) : []
         };
         // Oldest format: one destination + one expense block per trip.
         if (!Array.isArray(t.legs)) {
@@ -1213,6 +1283,7 @@
             t.id = fresh(t.id, 'trip');
             t.legs.forEach(l => { l.id = fresh(l.id, 'leg'); });
             t.tasks.forEach(k => { k.id = fresh(k.id, 'task'); });
+            (t.paybacks || []).forEach(p => { p.id = fresh(p.id, 'pay'); });
         });
         return trips;
     }
@@ -1278,7 +1349,10 @@
     function tripGross(t) {
         return round2(cellsTotal(t.sharedExpenses) + (t.legs || []).reduce((s, l) => s + legTotal(l), 0));
     }
-    const tripOffsets = t => round2(num(t.pointsUsed) + num(t.credits));
+    const tripReceived = t => round2((t.paybacks || []).reduce((s, p) => s + num(p.received), 0));
+    const tripOwed = t => round2((t.paybacks || []).reduce((s, p) => s + Math.max(0, num(p.amount) - num(p.received)), 0));
+    // Points, credits and money already paid back all come off what the trip cost you.
+    const tripOffsets = t => round2(num(t.pointsUsed) + num(t.credits) + tripReceived(t));
     const tripOOP = t => round2(tripGross(t) - tripOffsets(t));
     function tripCategoryTotals(t) {
         const out = {};
@@ -1342,22 +1416,27 @@
     function yearSummary(st, year) {
         const trips = st.trips.filter(t => t.year === year);
         const y = st.years[year] || { budget: 0, notes: '' };
-        const byStatus = {}, counts = {};
-        STATUS_KEYS.forEach(k => { byStatus[k] = 0; counts[k] = 0; });
+        const byStatus = {}, counts = {}, budgetCounts = {};
+        STATUS_KEYS.forEach(k => { byStatus[k] = 0; counts[k] = 0; budgetCounts[k] = 0; });
         const categories = {};
         CATEGORIES.forEach(c => { categories[c.key] = 0; });
         const months = Array.from({ length: 12 }, () => ({ planned: 0, booked: 0, completed: 0 }));
-        let gross = 0, offsets = 0, nights = 0, undated = 0;
+        let gross = 0, offsets = 0, nights = 0, ownSpend = 0, undated = 0, counted = 0, others = 0, othersCount = 0, owed = 0;
         trips.forEach(t => {
             const oop = tripOOP(t);
-            byStatus[t.status] += oop;
             counts[t.status]++;
-            if (t.status === 'wishlist') return;
+            if (t.status === 'wishlist') { byStatus.wishlist += oop; budgetCounts.wishlist++; return; }
+            owed += tripOwed(t);
+            // Trips switched out of the budget (say, one you paid for your mother) are tracked separately.
+            if (!t.counts) { others += oop; othersCount++; return; }
+            counted++;
+            budgetCounts[t.status]++;
+            byStatus[t.status] += oop;
             gross += tripGross(t);
             offsets += tripOffsets(t);
             const ct = tripCategoryTotals(t);
             CATEGORIES.forEach(c => { categories[c.key] += ct[c.key]; });
-            nights += tripNights(t) || 0;
+            if (!t.forWho) { nights += tripNights(t) || 0; ownSpend += oop; }
             if (t.startDate && yearOfDate(t.startDate) === year) months[+t.startDate.slice(5, 7) - 1][t.status] += Math.max(0, oop);
             else undated += Math.max(0, oop);
         });
@@ -1371,6 +1450,7 @@
             notes: y.notes,
             trips,
             counts,
+            budgetCounts,
             byStatus,
             projected,
             remaining: round2(budget - projected),
@@ -1379,9 +1459,13 @@
             offsets: round2(offsets),
             categories,
             nights,
+            ownSpend: round2(ownSpend),
             months,
             undated: round2(undated),
-            tripCount: trips.length - counts.wishlist,
+            tripCount: counted,
+            others: round2(others),
+            othersCount,
+            owed: round2(owed),
             usedPct: budget > 0 ? projected / budget : null
         };
     }
@@ -1408,7 +1492,8 @@
     }
 
     function tripTimeline(st, today) {
-        const live = st.trips.filter(t => t.status !== 'wishlist' && t.startDate);
+        // Countdowns are about your own travel, so trips for someone else are left out.
+        const live = st.trips.filter(t => t.status !== 'wishlist' && t.startDate && !t.forWho);
         const current = live.filter(t => t.startDate <= today && (t.endDate || t.startDate) >= today);
         const next = live.filter(t => t.startDate > today).sort((a, b) => a.startDate.localeCompare(b.startDate))[0] || null;
         const toComplete = st.trips.filter(t => (t.status === 'booked' || t.status === 'planned') && t.endDate && t.endDate < today)
@@ -1432,9 +1517,10 @@
     function matchesSearch(t, q) {
         q = str(q).trim().toLowerCase();
         if (!q) return true;
-        const hay = [t.name, t.startLocation, t.endLocation, t.notes]
+        const hay = [t.name, t.startLocation, t.endLocation, t.notes, t.forWho]
             .concat((t.legs || []).flatMap(l => [l.destination, l.notes, l.currency]))
             .concat((t.tasks || []).map(k => k.text))
+            .concat((t.paybacks || []).map(p => p.from))
             .join(' \u0001 ').toLowerCase();
         return q.split(/\s+/).every(w => hay.includes(w));
     }
@@ -1514,6 +1600,7 @@
         copy.yearPinned = false;
         copy.legs.forEach(l => { l.id = uid('leg'); });
         copy.tasks.forEach(k => { k.id = uid('task'); k.done = false; });
+        copy.paybacks.forEach(p => { p.id = uid('pay'); p.received = 0; });
         return copy;
     }
 
@@ -1536,6 +1623,73 @@
         });
         dedupeIds(out.trips);
         return { state: out, added };
+    }
+
+    // ---------- OneDrive sync merge ----------
+    // Canonical JSON (sorted keys) so equal data compares equal whatever the key order.
+    function canonical(v) {
+        if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+        if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+        return JSON.stringify(v === undefined ? null : v);
+    }
+    function content(st) {
+        return canonical({ settings: st.settings, years: st.years, trips: st.trips.slice().sort((a, b) => (a.id < b.id ? -1 : 1)) });
+    }
+    /*
+     * Three-way merge of this device's copy with the one in OneDrive. `base` is the copy both last
+     * agreed on (null the first time this device syncs). Each trip, each year's budget/notes and the
+     * settings merge on their own: a side that didn't change since `base` takes the other side's
+     * version (including deletions). If both changed the same item, the copy edited most recently
+     * wins; on a first sync nothing is treated as deleted.
+     */
+    function syncMerge(base, local, remote) {
+        const L = normState(local);
+        if (!remote) return { state: L, localChanged: false, remoteChanged: true };
+        const R = normState(remote);
+        const B = base ? normState(base) : null;
+        let preferLocal = num(L.updatedAt) >= num(R.updatedAt);
+        // First sync of a new, empty device: its defaults must not beat real data on the other side.
+        if (!B && hasContent(L) !== hasContent(R)) preferLocal = hasContent(L);
+        const blankYear = y => !y || (!num(y.budget) && !String(y.notes || '').trim());
+        const key = x => (x === undefined ? undefined : canonical(x));
+        function pick(b, l, r) {
+            const kl = key(l), kr = key(r);
+            if (kl === kr) return l;
+            if (B) {
+                const kb = key(b);
+                if (kl === kb) return r;
+                if (kr === kb) return l;
+            }
+            if (l === undefined) return r;
+            if (r === undefined) return l;
+            return preferLocal ? l : r;
+        }
+        const byId = list => new Map(list.map(t => [t.id, t]));
+        const bt = B ? byId(B.trips) : new Map(), lt = byId(L.trips), rt = byId(R.trips);
+        const ids = [...lt.keys()].concat([...rt.keys()].filter(id => !lt.has(id)));
+        const trips = [];
+        ids.forEach(id => {
+            const v = pick(bt.get(id), lt.get(id), rt.get(id));
+            if (v) trips.push(v);
+        });
+        const years = {};
+        new Set(Object.keys(L.years).concat(Object.keys(R.years))).forEach(y => {
+            const ly = L.years[y], ry = R.years[y];
+            const v = !B && blankYear(ly) !== blankYear(ry) ? (blankYear(ly) ? ry : ly) : pick(B ? B.years[y] : undefined, ly, ry);
+            if (v) years[y] = v;
+        });
+        const merged = normState(JSON.parse(JSON.stringify({
+            schema: SCHEMA,
+            docId: L.docId,
+            savedToFileAt: L.savedToFileAt,
+            updatedAt: Math.max(num(L.updatedAt), num(R.updatedAt)),
+            // On a first sync the currency already in OneDrive wins: a new device only has the default.
+            settings: (!B && hasContent(R) ? R.settings : pick(B ? B.settings : undefined, L.settings, R.settings)) || L.settings,
+            years,
+            trips
+        })));
+        const mc = content(merged);
+        return { state: merged, localChanged: mc !== content(L), remoteChanged: mc !== content(R) };
     }
 
     // ---------- embedding data in the HTML file ----------
@@ -1574,9 +1728,9 @@
         SCHEMA, CATEGORIES, STATUSES, STATUS_KEYS, COUNTED, MONTHS,
         round, round2, num, uid, hash, ccyCode, isDate, yearOfDate, toYear,
         normalizeExpr, evalExpr,
-        emptyCells, normCells, normLeg, normTask, normTrip, normState, freshState, isLegacy, fromLegacy, migrate,
-        hasContent, pickNewest, mergeStates,
-        cellsTotal, legTotal, tripGross, tripOffsets, tripOOP, tripCategoryTotals,
+        emptyCells, normCells, normLeg, normTask, normPayback, normTrip, normState, freshState, isLegacy, fromLegacy, migrate,
+        hasContent, pickNewest, mergeStates, syncMerge, canonical,
+        cellsTotal, legTotal, tripGross, tripOffsets, tripOOP, tripCategoryTotals, tripReceived, tripOwed,
         toHome, toLocal, reconvertLeg,
         parseDay, daysBetween, todayStr, addDays, tripNights, fmtDay, fmtRange,
         yearSummary, yearsWithData, upcomingTasks, tripTimeline, sortTrips, matchesSearch, routeOf, placeCode, tripCodes, cityOf,
@@ -1673,7 +1827,8 @@
         keyboard: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',
         info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
         alert: '<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4M12 17v.01"/>',
-        file: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>'
+        file: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
+        cloud: '<path d="M7 18.5h10.6a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.5 9.7 4.4 4.4 0 0 0 7 18.5z"/>'
     };
     const icon = (name, cls) => raw('<svg class="i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>');
 
@@ -1730,12 +1885,15 @@
         memo = null;
         clearTimeout(saveTimer);
         saveTimer = setTimeout(writeLocal, 200);
+        if (sync.account) scheduleSync();
         updateSavePill();
     }
     function writeLocal() {
         clearTimeout(saveTimer);
         saveTimer = 0;
         try {
+            // writtenAt tells other open tabs which copy is newest (a sync pull doesn't change updatedAt).
+            state.writtenAt = Date.now();
             const json = JSON.stringify(state);
             localStorage.setItem(docKey, json);
             // A blank copy of the planner keeps its browser data under "default"; once saved, the file has its own id too.
@@ -1816,7 +1974,12 @@
         if (p[0] === 'year') return { obj: yearData(currentYear), key: p[1], kind: p[1] === 'budget' ? 'num' : 'text' };
         const t = findTrip(p[1]);
         if (!t) return null;
-        if (p[0] === 'trip') return { obj: t, key: p[2], trip: t, kind: TRIP_NUM.has(p[2]) ? 'num' : p[2] === 'year' ? 'year' : p[2] === 'startCode' || p[2] === 'endCode' ? 'code' : 'text' };
+        if (p[0] === 'trip') return { obj: t, key: p[2], trip: t, kind: TRIP_NUM.has(p[2]) ? 'num' : p[2] === 'year' ? 'year' : p[2] === 'startCode' || p[2] === 'endCode' ? 'code' : p[2] === 'counts' ? 'bool' : 'text' };
+        if (p[0] === 'pay') {
+            const pb = (t.paybacks || []).find(x => x.id === p[2]);
+            if (!pb) return null;
+            return { obj: pb, key: p[3], trip: t, payback: pb, kind: p[3] === 'from' ? 'text' : 'num' };
+        }
         if (p[0] === 'leg') {
             const l = findLeg(t, p[2]);
             if (!l) return null;
@@ -1913,8 +2076,8 @@
                     E.reconvertLeg(r.leg);
                     changed = true;
                 }
-            } else if (res.value !== r.obj[r.key]) {
-                r.obj[r.key] = res.value;
+            } else if ((r.payback ? Math.max(0, res.value) : res.value) !== r.obj[r.key]) {
+                r.obj[r.key] = r.payback ? Math.max(0, res.value) : res.value;
                 changed = true;
             }
         } else if (r.kind === 'bool') {
@@ -1997,7 +2160,7 @@
         const from = t.year;
         moveTripToYear(t, y, false);
         toast(h`“${t.name}” now counts toward <b>${y}</b>.`, {
-            action: { label: 'Keep in ' + from, fn: () => { t.year = from; t.yearPinned = true; touch(); currentYear = from; render(); } },
+            action: { label: 'Keep in ' + from, fn: () => { const t2 = findTrip(t.id); if (!t2) return; t2.year = from; t2.yearPinned = true; touch(); currentYear = from; render(); } },
             timeout: 9000
         });
     }
@@ -2158,7 +2321,20 @@
         if (!t) return null;
         const l = p[2] && p[2] !== 'shared' ? findLeg(t, p[2]) : null;
         switch (p[0]) {
-            case 'tp-kicker': return h`${stamp(t)}<span class="kicker">${t.status === 'wishlist' ? 'Wishlist · not counted in ' + t.year : 'Counts toward your ' + t.year + ' budget'}</span>`;
+            case 'tp-kicker': return h`${stamp(t)}<span class="kicker">${t.forWho ? 'For ' + t.forWho + ' · ' : ''}${t.status === 'wishlist' ? 'Wishlist · not counted in ' + t.year : !t.counts ? 'Not counted in your ' + t.year + ' budget' : 'Counts toward your ' + t.year + ' budget'}</span>`;
+            case 'counts-label': return 'Count toward my ' + t.year + ' budget';
+            case 'paybacks-total': {
+                const owed = E.tripOwed(t), got = E.tripReceived(t);
+                return t.paybacks.length ? (owed ? money(owed, { cents: true }) + ' still owed' : money(got, { cents: true }) + ' paid back') : '';
+            }
+            case 'pb-status': {
+                const pb = t.paybacks.find(x => x.id === p[2]);
+                if (!pb) return null;
+                const left = E.round2(pb.amount - pb.received);
+                if (!pb.amount && !pb.received) return '';
+                if (left <= 0) return h`<span class="when done">Paid back</span>`;
+                return h`<span class="when${pb.received ? ' soon' : ''}">${money(left, { cents: true })} to go</span>`;
+            }
             case 'tp-title': return t.name;
             case 'tp-route': return tripRoute(t);
             case 'tp-dek': return tripDek(t);
@@ -2186,6 +2362,10 @@
 
     // ---------- overview ----------
     function overviewDek(s) {
+        const extra = s.owed > 0 ? h` <b>${money(s.owed)}</b> is still owed back to you.` : '';
+        return h`${overviewDekMain(s)}${extra}`;
+    }
+    function overviewDekMain(s) {
         const td = today();
         const tl = E.tripTimeline(state, td);
         let tail = '';
@@ -2224,19 +2404,20 @@
             .map(([k, label, x]) => h`<span><i class="seg-${k}"></i>${label} <b>${money(x)}</b></span>`);
         if (wish > 0) legend.push(h`<span><i class="seg-wishlist"></i>Wishlist <b>${money(wish)}</b></span>`);
         if (s.budget > 0) legend.push(s.remaining >= 0 ? h`<span><i></i>Free <b>${money(s.remaining)}</b></span>` : h`<span><i class="seg-over"></i>Over <b>${money(-s.remaining)}</b></span>`);
+        if (s.others > 0) legend.push(h`<span title="Trips you switched out of the budget">Paid for others <b>${money(s.others)}</b> · not counted</span>`);
         return h`<div class="ruler-wrap"><div class="ruler" role="img" aria-label="Spent ${money(v.completed)}, booked ${money(v.booked)}, planned ${money(v.planned)}${s.budget > 0 ? ' of ' + money(s.budget) : ''}">${segs}</div>${marker}</div><div class="legend">${legend}</div>`;
     }
 
     function overviewStats(s) {
         const dests = new Set();
-        s.trips.filter(t => t.status !== 'wishlist').forEach(t => t.legs.forEach(l => l.destination.trim() && dests.add(l.destination.trim().toLowerCase())));
+        s.trips.filter(t => t.status !== 'wishlist' && !t.forWho).forEach(t => t.legs.forEach(l => l.destination.trim() && dests.add(l.destination.trim().toLowerCase())));
         const tiles = [
-            ['Spent', money(s.byStatus.completed), plural(s.counts.completed, 'trip') + ' completed'],
-            ['Booked', money(s.byStatus.booked), plural(s.counts.booked, 'trip') + ' booked', true],
-            ['Planned', money(s.byStatus.planned), plural(s.counts.planned, 'trip') + ' planned'],
-            ['Points & credits', money(s.offsets), s.offsets > 0 && s.gross > 0 ? Math.round((s.offsets / s.gross) * 100) + '% of costs covered' : 'none applied yet'],
+            ['Spent', money(s.byStatus.completed), plural(s.budgetCounts.completed, 'trip') + ' completed'],
+            ['Booked', money(s.byStatus.booked), plural(s.budgetCounts.booked, 'trip') + ' booked', true],
+            ['Planned', money(s.byStatus.planned), plural(s.budgetCounts.planned, 'trip') + ' planned'],
+            [s.trips.some(t => t.counts && E.tripReceived(t) > 0) ? 'Points & paybacks' : 'Points & credits', money(s.offsets), s.offsets > 0 && s.gross > 0 ? Math.round((s.offsets / s.gross) * 100) + '% of costs covered' : 'none applied yet'],
             ['Trips', String(s.tripCount), s.counts.wishlist ? '+' + s.counts.wishlist + ' on the wishlist' : plural(dests.size, 'destination')],
-            ['Nights away', String(s.nights), s.nights ? money(s.projected / s.nights) + ' a night' : 'add dates to trips']
+            ['Nights away', String(s.nights), s.nights ? money(s.ownSpend / s.nights) + ' a night' : 'add dates to trips']
         ];
         return tiles.map(([k, v, sub, hot]) => h`<div class="stat"><div class="kicker">${k}</div><div class="v${hot && s.byStatus.booked > 0 ? ' hot' : ''}">${v}</div><div class="s">${sub}</div></div>`);
     }
@@ -2271,8 +2452,18 @@
         if (!items.length) return h`<p class="empty-note">Nothing due in the next 60 days. Add deposits and deadlines on a trip's page.</p>`;
         return h`<div class="due-list">${items.map(x => dueRow(x.trip, x.task, x.days))}</div>`;
     }
+    function owedItems() {
+        const out = [];
+        state.trips.forEach(t => (t.paybacks || []).forEach(pb => {
+            const left = E.round2(pb.amount - pb.received);
+            if (left > 0 && t.status !== 'wishlist') out.push({ t, pb, left });
+        }));
+        return out.sort((a, b) => b.left - a.left);
+    }
     function attention() {
-        return E.tripTimeline(state, today()).toComplete.slice(0, 2).map(t => h`<div class="attn"><span><b>${t.name}</b> ended ${E.fmtDay(t.endDate)}. Mark it completed?</span><button type="button" class="btn btn-sm" data-action="complete-trip" data-id="${t.id}">${icon('check')}Done</button></div>`);
+        const owed = owedItems().slice(0, 3).map(({ t, pb, left }) => h`<div class="attn"><span><b>${pb.from || 'Someone'}</b> owes you ${money(left, { cents: true })} for <a href="${tripHash(t.id)}">${t.name}</a>.</span><button type="button" class="btn btn-sm" data-action="payback-received" data-trip="${t.id}" data-id="${pb.id}">${icon('check')}Received</button></div>`);
+        const done = E.tripTimeline(state, today()).toComplete.slice(0, 2).map(t => h`<div class="attn"><span><b>${t.name}</b> ended ${E.fmtDay(t.endDate)}. Mark it completed?</span><button type="button" class="btn btn-sm" data-action="complete-trip" data-id="${t.id}">${icon('check')}Done</button></div>`);
+        return owed.concat(done);
     }
 
     // ---------- boarding pass ----------
@@ -2299,11 +2490,14 @@
         else if (t.startDate && t.startDate <= td && (t.endDate || t.startDate) >= td && t.status !== 'wishlist') meta.push(['Status', 'Traveling now', true]);
         else if (t.startDate && t.startDate > td && t.status !== 'wishlist') meta.push(['Boarding', 'in ' + plural(E.daysBetween(td, t.startDate), 'day')]);
         else if (E.tripOffsets(t) > 0) meta.push(['Points saved', money(E.tripOffsets(t))]);
+        const owedBack = E.tripOwed(t);
+        if (owedBack > 0 && meta.length < 4) meta.push(['Owed back', money(owedBack)]);
         let tb = '';
         if (t.budget > 0) {
             const u = oop / t.budget;
             tb = h`<div class="tb-line${u > 1 ? ' over' : ''}">${Math.round(u * 100)}% of trip budget</div>`;
         }
+        if (!t.counts && t.status !== 'wishlist') tb = h`<div class="tb-line">Not in your budget</div>`;
         return h`<a class="pass status-${t.status}" href="${tripHash(t.id)}" data-trip="${t.id}" aria-label="${t.name}: ${STATUS_LABEL[t.status]}, ${money(oop)} out of pocket">
             <div class="pass-main">
                 <div class="pass-route">
@@ -2311,12 +2505,12 @@
                     <div class="flight">${PLANE}<div class="via">${c.via.length ? 'via ' + c.via.map(v => v.code).join(' · ') : ''}</div></div>
                     <div class="pt end"><div class="code">${to.code}</div><div class="city">${to.city}</div></div>
                 </div>
-                <div class="pass-name">${t.name}</div>
+                <div class="pass-name">${t.forWho ? h`<span class="for">For ${t.forWho}</span>` : ''}${t.name}</div>
                 <div class="pass-meta">${meta.map(([k, v, hot]) => h`<div class="${hot ? 'hot' : ''}"><span>${k}</span><b>${v}</b></div>`)}</div>
             </div>
             <div class="pass-stub">
                 ${stamp(t)}
-                <div class="price"><small>Out of pocket</small><div class="amt">${money(oop)}</div>${gross !== oop ? h`<div class="was">${money(gross)} before points</div>` : ''}</div>
+                <div class="price"><small>Out of pocket</small><div class="amt">${money(oop)}</div>${gross !== oop ? h`<div class="was">${money(gross)} before ${E.tripReceived(t) > 0 ? (t.pointsUsed || t.credits ? 'points & paybacks' : 'paybacks') : 'points'}</div>` : ''}</div>
                 ${tb}
                 ${barcode(t.id)}
             </div>
@@ -2328,12 +2522,14 @@
         const td = today();
         const all = [];
         state.trips.forEach(t => t.tasks.forEach(k => all.push({ t, k, days: k.due ? E.daysBetween(td, k.due) : null })));
-        if (!all.length) {
-            return h`<div class="empty" style="margin-top:28px"><div class="kicker">Nothing yet</div><h3>No payments or to-dos.</h3><p>Open a trip and add deposits, balances and deadlines under <b>Payments &amp; to-dos</b>. They'll all show up here.</p><div class="btns"><a class="btn btn-ink" href="#/trips">Go to trips</a></div></div>`;
+        const owed = owedItems();
+        if (!all.length && !owed.length) {
+            return h`<div class="empty" style="margin-top:28px"><div class="kicker">Nothing yet</div><h3>No payments or to-dos.</h3><p>Open a trip and add deposits, balances and deadlines under <b>Payments &amp; to-dos</b>, or people paying you back under <b>Paybacks</b>. They'll all show up here.</p><div class="btns"><a class="btn btn-ink" href="#/trips">Go to trips</a></div></div>`;
         }
         const byDue = (a, b) => (a.k.due || '9999').localeCompare(b.k.due || '9999');
         const open = all.filter(x => !x.k.done).sort(byDue);
         const sum = list => E.round2(list.reduce((a, x) => a + x.k.amount, 0));
+        const owedTotal = E.round2(owed.reduce((a, x) => a + x.left, 0));
         const overdue = open.filter(x => x.days != null && x.days < 0);
         const groups = [
             ['Overdue', overdue],
@@ -2350,11 +2546,18 @@
                 <div class="amt">${k.amount ? money(k.amount, { cents: true }) : ''}</div>
                 <span class="when ${d.cls}">${d.text}</span></div>`;
         };
+        const owedRow = ({ t, pb, left }) => h`<div class="pay-row owed-row"><span class="owed-mark" aria-hidden="true">↩</span>
+                <div style="min-width:0"><div class="t">${pb.from || 'Someone'} owes you</div><div class="m"><a href="${tripHash(t.id)}">${t.name}</a>${pb.received ? ' · ' + money(pb.received, { cents: true }) + ' of ' + money(pb.amount, { cents: true }) + ' received' : ''}</div></div>
+                <div class="date"></div>
+                <div class="amt">${money(left, { cents: true })}</div>
+                <button type="button" class="btn btn-sm" data-action="payback-received" data-trip="${t.id}" data-id="${pb.id}">${icon('check')}Received</button></div>`;
         return h`<div class="pay-sum stat-row" style="margin-top:0;border-top:0">
                 <div class="stat"><div class="kicker">Still to pay</div><div class="v">${money(sum(open), { cents: true })}</div><div class="s">${plural(open.filter(x => x.k.amount).length, 'payment')} with amounts</div></div>
                 <div class="stat"><div class="kicker">Overdue</div><div class="v${overdue.length ? ' hot' : ''}">${money(sum(overdue), { cents: true })}</div><div class="s">${plural(overdue.length, 'item')}</div></div>
+                <div class="stat"><div class="kicker">Owed to you</div><div class="v">${money(owedTotal, { cents: true })}</div><div class="s">${plural(owed.length, 'payback')} waiting</div></div>
                 <div class="stat"><div class="kicker">Open items</div><div class="v">${open.length}</div><div class="s">${all.length - open.length} done</div></div>
             </div>
+            ${owed.length ? h`<div class="pay-group"><h3><span class="kicker">Owed to you · ${owed.length}</span><span class="tot">${money(owedTotal, { cents: true })}</span></h3>${owed.map(owedRow)}</div>` : ''}
             ${groups.map(([label, list]) => h`<div class="pay-group"><h3><span class="kicker">${label} · ${list.length}</span>${sum(list) ? h`<span class="tot">${money(sum(list), { cents: true })}</span>` : ''}</h3>${list.map(row)}</div>`)}`;
     }
 
@@ -2421,11 +2624,14 @@
     }
     function railSummary(t) {
         const gross = E.tripGross(t), oop = E.tripOOP(t), nights = E.tripNights(t);
+        const got = E.tripReceived(t), owed = E.tripOwed(t);
         return h`${stamp(t)}<div class="kicker">Out of pocket</div><div class="rail-big">${money(oop)}</div>
             <div class="rail-lines">
                 <div><span>Trip cost</span><b>${money(gross)}</b></div>
                 <div><span>Points used</span><b>${t.pointsUsed ? '\u2212' + money(t.pointsUsed) : money(0)}</b></div>
                 <div><span>Credits &amp; refunds</span><b>${t.credits ? '\u2212' + money(t.credits) : money(0)}</b></div>
+                ${t.paybacks.length ? h`<div><span>Paid back to you</span><b>${got ? '\u2212' + money(got) : money(0)}</b></div>` : ''}
+                ${owed ? h`<div class="hot"><span>Still owed to you</span><b>${money(owed)}</b></div>` : ''}
                 <div><span>Per night</span><b>${nights ? money(oop / nights) : '—'}</b></div>
             </div>`;
     }
@@ -2527,6 +2733,11 @@
                     <div class="tasks">${t.tasks.map(k => taskRow(t, k))}</div>
                     <button type="button" class="btn-dashed" data-action="add-task" data-id="${id}">${icon('plus')}Add a payment or to-do</button>
 
+                    <div class="sec-head"><h2>Paybacks</h2><span class="aside">${slot('paybacks-total:' + id, 'span', 'kicker')}</span></div>
+                    <p class="sec-dek">Money coming back to you: your mother repaying her ticket, friends' share of the villa, a work reimbursement. What's paid back comes off this trip's cost.</p>
+                    <div class="paybacks">${t.paybacks.map(pb => paybackRow(t, pb))}</div>
+                    <button type="button" class="btn-dashed" data-action="add-payback" data-id="${id}">${icon('plus')}Add someone who's paying you back</button>
+
                     <div class="sec-head"><h2>Notes</h2></div>
                     <textarea data-bind="trip:${id}:notes" rows="4" placeholder="Confirmation numbers, points used, upgrade details…" aria-label="Trip notes"></textarea>
                 </div>
@@ -2538,6 +2749,10 @@
                             <div class="two">
                                 ${field('Status', h`<select data-bind="trip:${id}:status">${STATUSES.map(s => h`<option value="${s.key}">${s.label}</option>`)}</select>`)}
                                 ${field('Counts toward', h`<select data-bind="trip:${id}:year">${yearOptions(t.year).map(y => h`<option value="${y}">${y}</option>`)}</select>`)}
+                            </div>
+                            <div>
+                                ${field('Trip for', textIn(`trip:${id}:forWho`, 'Me'), '', 'if it’s someone else’s')}
+                                <label class="check-row"><input type="checkbox" data-bind="trip:${id}:counts">${slot('counts-label:' + id)}</label>
                             </div>
                             <div class="two">
                                 ${field('Points used', moneyIn(`trip:${id}:pointsUsed`, 'home-sym', '0'))}
@@ -2608,6 +2823,18 @@
                 </div>
             </div>` : ''}
         </article>`;
+    }
+
+    function paybackRow(t, pb) {
+        const b = `pay:${t.id}:${pb.id}:`;
+        return h`<div class="payback" data-trip="${t.id}" data-payback="${pb.id}">
+            <label class="field"><span>Who</span><input type="text" data-bind="${b}from" placeholder="e.g., Mom" autocomplete="off"></label>
+            <label class="field"><span>Owes you</span>${moneyIn(b + 'amount', 'home-sym', '0')}</label>
+            <label class="field"><span>Received</span>${moneyIn(b + 'received', 'home-sym', '0')}</label>
+            ${slot(`pb-status:${t.id}:${pb.id}`, 'span', 'pb-status')}
+            <button type="button" class="btn btn-sm" data-action="payback-received" data-trip="${t.id}" data-id="${pb.id}" title="Mark the full amount as received">${icon('check')}Paid</button>
+            <button type="button" class="icon-btn sm danger" data-action="delete-payback" data-trip="${t.id}" data-id="${pb.id}" aria-label="Remove">${icon('x')}</button>
+        </div>`;
     }
 
     function taskRow(t, k) {
@@ -2725,15 +2952,18 @@
         const pill = $('#savePill');
         if (!pill) return;
         const dirty = isDirty();
-        let label, title;
+        let label, title, cls = '';
         if (IS_FILE) {
             label = dirty ? 'Unsaved changes' : state.savedToFileAt ? 'Saved to file' : 'Saved';
             title = dirty ? 'Your changes are kept in this browser. Click to save them into the file (Ctrl+S).' : 'Everything is saved in this file.';
         } else {
-            label = 'Saved in browser';
-            title = 'Changes save automatically in this browser. Click to download a copy of the planner with your data in it.';
+            const s = syncPillState();
+            label = s ? s.label : 'Saved in browser';
+            title = s ? s.title : 'Changes save automatically in this browser.';
+            cls = s ? s.cls : '';
         }
-        pill.classList.toggle('dirty', IS_FILE && dirty);
+        pill.classList.toggle('dirty', IS_FILE ? dirty : cls === 'dirty');
+        pill.classList.toggle('busy', cls === 'busy');
         pill.title = title;
         pill.setAttribute('aria-label', label + '. ' + title);
         const lbl = $('.lbl', pill);
@@ -2781,6 +3011,7 @@
     function withUndo(message, mutate) {
         const snap = JSON.stringify(state);
         const year = currentYear;
+        const epoch = syncEpoch;
         mutate();
         touch();
         render();
@@ -2788,6 +3019,8 @@
             action: {
                 label: 'Undo',
                 fn: () => {
+                    // A whole-state snapshot would wipe out changes synced in from other devices since.
+                    if (epoch !== syncEpoch) return toast('Can\'t undo that any more: changes from your other devices arrived since. Make the change again by hand.', { type: 'error', timeout: 8000 });
                     const restored = E.migrate(JSON.parse(snap));
                     restored.docId = state.docId;
                     restored.savedToFileAt = state.savedToFileAt;
@@ -2909,6 +3142,39 @@
         }
         withUndo(h`Deleted “${k.text || 'to-do'}”.`, () => { t.tasks = t.tasks.filter(x => x.id !== kid); });
     }
+    function addPayback(tid) {
+        const t = findTrip(tid);
+        if (!t) return;
+        const pb = E.normPayback({ from: t.forWho || '' });
+        t.paybacks.push(pb);
+        touch();
+        const page = rerenderTrip(tid);
+        const inp = page && $(`[data-bind="pay:${CSS.escape(tid)}:${CSS.escape(pb.id)}:${pb.from ? 'amount' : 'from'}"]`, page);
+        if (inp) inp.focus();
+    }
+    function deletePayback(tid, pid) {
+        const t = findTrip(tid);
+        const pb = t && t.paybacks.find(x => x.id === pid);
+        if (!pb) return;
+        if (!pb.from && !pb.amount && !pb.received) {
+            t.paybacks = t.paybacks.filter(x => x.id !== pid);
+            touch();
+            rerenderTrip(tid);
+            return;
+        }
+        withUndo(h`Removed ${pb.from || 'payback'} from “${t.name}”.`, () => { t.paybacks = t.paybacks.filter(x => x.id !== pid); });
+    }
+    function paybackReceived(tid, pid) {
+        const t = findTrip(tid);
+        const pb = t && t.paybacks.find(x => x.id === pid);
+        if (!pb) return;
+        if (!pb.amount) return toast('Add how much they owe you first.');
+        const before = pb.received;
+        pb.received = pb.amount;
+        touch();
+        refresh();
+        toast(h`Marked ${money(pb.amount, { cents: true })} from ${pb.from || 'them'} as received.`, { type: 'success', action: { label: 'Undo', fn: () => { const t2 = findTrip(tid), p2 = t2 && t2.paybacks.find(x => x.id === pid); if (!p2) return; p2.received = before; touch(); refresh(); } } });
+    }
     function toggleTaskDone(tid, kid) {
         const t = findTrip(tid);
         const k = t && t.tasks.find(x => x.id === kid);
@@ -2918,7 +3184,7 @@
         refresh();
         const again = $(`[data-action="toggle-task"][data-id="${CSS.escape(kid)}"]`);
         if (again) again.focus({ preventScroll: true });
-        if (k.done) toast(h`Marked “${k.text || 'to-do'}” done.`, { type: 'success', action: { label: 'Undo', fn: () => { k.done = false; touch(); refresh(); } } });
+        if (k.done) toast(h`Marked “${k.text || 'to-do'}” done.`, { type: 'success', action: { label: 'Undo', fn: () => { const t2 = findTrip(tid), k2 = t2 && t2.tasks.find(x => x.id === kid); if (!k2) return; k2.done = false; touch(); refresh(); } } });
     }
     function duplicate(id) {
         const t = findTrip(id);
@@ -2983,7 +3249,7 @@
     }
     async function liveRate(tid, lid, btn) {
         const t = findTrip(tid);
-        const l = findLeg(t, lid);
+        let l = findLeg(t, lid);
         if (!l) return;
         const active = document.activeElement;
         if (active && active.matches && active.matches('input[data-bind]')) active.blur();
@@ -2994,6 +3260,10 @@
             const r = await getRates(home());
             const rate = r.rates[l.currency];
             if (!rate) throw new Error(l.currency + ' isn\'t available');
+            // Look the stop up again: a sync may have replaced the trips while the rate was loading.
+            const l2 = findLeg(findTrip(tid), lid);
+            if (!l2) return;
+            l = l2;
             l.exchangeRate = E.round(rate, 6);
             l.rateAsOf = r.date;
             E.reconvertLeg(l);
@@ -3160,14 +3430,14 @@
         const sym = symbol(home()).replace(/"/g, '');
         const cur = '"' + sym + '"#,##0.00;[Red]-"' + sym + '"#,##0.00';
         const fill = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
-        const NAVY = 'FF14284A', GOLD = 'FFE2B35A', INK = 'FF15203A', DIM = 'FF6B7487', LINE = 'FFE2DACB';
+        const NAVY = 'FF111111', GOLD = 'FFF3EFE7', INK = 'FF111111', DIM = 'FF6B665C', LINE = 'FFD6CEBF';
         const border = { top: { style: 'thin', color: { argb: LINE } }, bottom: { style: 'thin', color: { argb: LINE } }, left: { style: 'thin', color: { argb: LINE } }, right: { style: 'thin', color: { argb: LINE } } };
-        const STATUS_FILL = { wishlist: 'FFEFE9FB', planned: 'FFE7F1FB', booked: 'FFFBF1DC', completed: 'FFE2F5F2' };
+        const STATUS_FILL = { wishlist: 'FFF4F1EA', planned: 'FFE9EEFF', booked: 'FFFFE9E1', completed: 'FFFFFDF8' };
 
         // Summary sheet
         const sum = wb.addWorksheet('Summary', { views: [{ state: 'frozen', ySplit: 3 }] });
-        const sumHead = ['Year', 'Budget', 'Trip cost', 'Points & credits', 'Out of pocket', 'Remaining', 'Trips', 'Nights', 'Wishlist (not counted)'];
-        sum.columns = sumHead.map((x, i) => ({ width: i === 0 ? 10 : i === 8 ? 22 : 16 }));
+        const sumHead = ['Year', 'Budget', 'Trip cost', 'Points, credits & paybacks', 'Out of pocket', 'Remaining', 'Trips', 'Nights', 'Wishlist (not counted)', 'Paid for others (not counted)', 'Still owed to you'];
+        sum.columns = sumHead.map((x, i) => ({ width: i === 0 ? 10 : i >= 8 ? 22 : 16 }));
         sum.mergeCells(1, 1, 1, sumHead.length);
         Object.assign(sum.getCell(1, 1), { value: 'Travel budget summary' });
         sum.getCell(1, 1).font = { bold: true, size: 16, color: { argb: GOLD } };
@@ -3178,15 +3448,15 @@
             const c = sum.getCell(3, i + 1);
             c.value = x;
             c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-            c.fill = fill('FF23406E');
+            c.fill = fill('FF2A2825');
             c.alignment = { horizontal: i ? 'right' : 'left', vertical: 'middle', wrapText: true };
         });
         sum.getRow(3).height = 22;
         years.forEach((y, i) => {
             const s = E.yearSummary(state, y);
             const row = sum.getRow(4 + i);
-            row.values = [y, s.budget, s.gross, s.offsets, s.projected, s.budget ? s.remaining : null, s.tripCount, s.nights, s.byStatus.wishlist];
-            [2, 3, 4, 5, 6, 9].forEach(c => { row.getCell(c).numFmt = cur; });
+            row.values = [y, s.budget, s.gross, s.offsets, s.projected, s.budget ? s.remaining : null, s.tripCount, s.nights, s.byStatus.wishlist, s.others, s.owed];
+            [2, 3, 4, 5, 6, 9, 10, 11].forEach(c => { row.getCell(c).numFmt = cur; });
             row.eachCell({ includeEmpty: true }, c => { c.border = border; c.font = { color: { argb: INK } }; });
             row.getCell(1).font = { bold: true, color: { argb: INK } };
         });
@@ -3194,7 +3464,7 @@
         years.forEach(y => {
             const s = E.yearSummary(state, y);
             const ws = wb.addWorksheet(String(y), { views: [{ state: 'frozen', xSplit: 1, ySplit: 4 }], properties: { outlineProperties: { summaryBelow: false } } });
-            const head = ['Trip / stop', 'Status', 'Dates', 'Nights'].concat(CATEGORIES.map(c => c.label), ['Total', 'Points', 'Credits', 'Out of pocket', 'Notes']);
+            const head = ['Trip / stop', 'Status', 'Dates', 'Nights'].concat(CATEGORIES.map(c => c.label), ['Total', 'Points', 'Credits & paid back', 'Out of pocket', 'Notes']);
             const C = { first: 5, total: 5 + CATEGORIES.length, notes: head.length };
             ws.columns = head.map((x, i) => ({ width: i === 0 ? 34 : i === 1 ? 12 : i === 2 ? 24 : i === 3 ? 8 : i === head.length - 1 ? 48 : 14 }));
             ws.mergeCells(1, 1, 1, head.length);
@@ -3212,7 +3482,7 @@
                 const c = ws.getCell(4, i + 1);
                 c.value = x;
                 c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-                c.fill = fill('FF23406E');
+                c.fill = fill('FF2A2825');
                 c.alignment = { horizontal: i >= 3 && i < head.length - 1 ? 'right' : 'left', vertical: 'middle', wrapText: true };
                 c.border = border;
             });
@@ -3223,17 +3493,17 @@
                 CATEGORIES.forEach((c, i) => { row.getCell(C.first + i).value = E.round2(cells[c.key]); });
             };
             const yearRow = ws.getRow(r++);
-            yearRow.getCell(1).value = 'Year total (excluding wishlist)';
+            yearRow.getCell(1).value = 'Year total (counted trips only)';
             writeTotals(yearRow, s.categories);
             yearRow.getCell(C.total).value = s.gross;
-            yearRow.getCell(C.total + 1).value = E.round2(s.trips.filter(t => t.status !== 'wishlist').reduce((a, t) => a + t.pointsUsed, 0));
-            yearRow.getCell(C.total + 2).value = E.round2(s.trips.filter(t => t.status !== 'wishlist').reduce((a, t) => a + t.credits, 0));
+            yearRow.getCell(C.total + 1).value = E.round2(s.trips.filter(t => t.status !== 'wishlist' && t.counts).reduce((a, t) => a + t.pointsUsed, 0));
+            yearRow.getCell(C.total + 2).value = E.round2(s.trips.filter(t => t.status !== 'wishlist' && t.counts).reduce((a, t) => a + t.credits + E.tripReceived(t), 0));
             yearRow.getCell(C.total + 3).value = s.projected;
             yearRow.getCell(4).value = s.nights;
             for (let i = 1; i <= head.length; i++) {
                 const c = yearRow.getCell(i);
                 c.font = { bold: true, color: { argb: INK } };
-                c.fill = fill('FFF6E7C4');
+                c.fill = fill('FFF3EFE7');
                 c.border = border;
                 if (i >= C.first && i < C.notes) c.numFmt = cur;
             }
@@ -3249,11 +3519,11 @@
                     wr.getCell(1).font = { bold: true, italic: true, color: { argb: 'FF6B4FC9' } };
                 }
                 const tr = ws.getRow(r++);
-                tr.values = [t.name, STATUS_LABEL[t.status], E.fmtRange(t.startDate, t.endDate), E.tripNights(t)];
+                tr.values = [t.name + (t.forWho ? ' (for ' + t.forWho + ')' : ''), STATUS_LABEL[t.status] + (!t.counts && t.status !== 'wishlist' ? ' · not counted' : ''), E.fmtRange(t.startDate, t.endDate), E.tripNights(t)];
                 writeTotals(tr, E.tripCategoryTotals(t));
                 tr.getCell(C.total).value = E.tripGross(t);
                 tr.getCell(C.total + 1).value = t.pointsUsed;
-                tr.getCell(C.total + 2).value = t.credits;
+                tr.getCell(C.total + 2).value = E.round2(t.credits + E.tripReceived(t));
                 tr.getCell(C.total + 3).value = E.tripOOP(t);
                 tr.getCell(C.notes).value = [E.routeOf(t).join(' → '), t.notes].filter(Boolean).join('\n');
                 for (let i = 1; i <= head.length; i++) {
@@ -3285,6 +3555,15 @@
                     const row = ws.getRow(r++);
                     row.values = ['    ' + (k.done ? '✓ ' : '☐ ') + (k.text || 'To-do'), k.done ? 'Done' : 'Open', k.due ? E.fmtDay(k.due, true) : ''];
                     if (k.amount) { row.getCell(C.total).value = k.amount; row.getCell(C.total).numFmt = cur; }
+                    row.eachCell(c => { c.font = { italic: true, color: { argb: DIM } }; });
+                    row.outlineLevel = 1;
+                });
+                t.paybacks.forEach(pb => {
+                    const row = ws.getRow(r++);
+                    row.values = ['    ↩ ' + (pb.from || 'Payback') + ' pays you back', pb.received >= pb.amount && pb.amount ? 'Paid back' : 'Owed'];
+                    row.getCell(C.total + 2).value = pb.received;
+                    row.getCell(C.total + 2).numFmt = cur;
+                    row.getCell(C.notes).value = pb.amount ? money(pb.received, { cents: true }) + ' of ' + money(pb.amount, { cents: true }) + ' received' : '';
                     row.eachCell(c => { c.font = { italic: true, color: { argb: DIM } }; });
                     row.outlineLevel = 1;
                 });
@@ -3392,6 +3671,7 @@
 
     // ---------- menu, theme, settings ----------
     const MENU = [
+        ['open-sync', 'cloud', 'OneDrive sync…'],
         ['save-file', 'save', 'Save file', 'Ctrl+S'],
         ['backup', 'download', 'Download backup (.json)'],
         ['open-file', 'upload', 'Open backup or old planner…'],
@@ -3500,6 +3780,402 @@
         });
     }
 
+    // ---------- OneDrive sync ----------
+    // Signs in with the "Budget Builder" app registration (personal Microsoft accounts), so the file sits
+    // next to Budget Builder's in OneDrive › Apps › Budget Builder. That registration needs
+    // <site>/auth.html and <site>/ as single-page-application redirect URIs.
+    const SYNC = {
+        clientId: '1affac41-9072-437a-b692-2ab65db47bd7',
+        authority: 'https://login.microsoftonline.com/consumers',
+        scopes: ['Files.ReadWrite.AppFolder'],
+        fileName: 'travel-budget.json',
+        folder: 'Apps › Budget Builder',
+        site: 'https://oogunmoy.github.io/travel-budget-planner/'
+    };
+    const MSAL_URL = 'https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.30.0/lib/msal-browser.min.js';
+    const MSAL_SRI = 'sha384-RGxxfG5yRS8DLU7ZJ8OoLhbV/BsJFHyPuMVHrTLbpj3t5Z15LnviJmaznKY/a7LZ';
+    const SYNC_KEY = 'tbp:sync';
+    const SYNC_BASE_KEY = 'tbp:sync:base';
+    const SYNC_DELAY = 2500;
+    const GRAPH_ITEM = 'https://graph.microsoft.com/v1.0/me/drive/special/approot:/' + encodeURIComponent(SYNC.fileName);
+    const appBase = IS_HTTP ? location.origin + location.pathname.replace(/[^/]*$/, '') : '';
+    const sync = { status: 'off', message: '', account: null, gen: 0, timer: 0, running: null, again: false, lastSyncAt: 0, tokenProvider: null };
+    // Bumped whenever a sync pulls changes in, so stale Undo snapshots can't overwrite them.
+    let syncEpoch = 0;
+    const syncAvailable = () => IS_HTTP && !!SYNC.clientId;
+    let pca = null, pcaPromise = null, msalPromise = null, redirectResult = null;
+
+    function writeJSON(key, v) {
+        try {
+            if (v == null) localStorage.removeItem(key);
+            else localStorage.setItem(key, JSON.stringify(v));
+        } catch (e) { /* storage blocked */ }
+    }
+    function loadMsal() {
+        if (window.msal && window.msal.PublicClientApplication) return Promise.resolve(window.msal);
+        if (!msalPromise) {
+            msalPromise = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = MSAL_URL;
+                s.integrity = MSAL_SRI;
+                s.crossOrigin = 'anonymous';
+                s.onload = () => (window.msal ? resolve(window.msal) : reject(new Error('The Microsoft sign-in library didn\'t load.')));
+                s.onerror = () => { msalPromise = null; s.remove(); reject(new Error('Couldn\'t download the Microsoft sign-in library. Check your connection.')); };
+                document.head.appendChild(s);
+            });
+        }
+        return msalPromise;
+    }
+    function getPca() {
+        if (!pcaPromise) {
+            pcaPromise = (async () => {
+                const msal = await loadMsal();
+                const app = new msal.PublicClientApplication({
+                    auth: { clientId: SYNC.clientId, authority: SYNC.authority, redirectUri: appBase + 'auth.html', navigateToLoginRequestUrl: false },
+                    cache: { cacheLocation: 'localStorage' }
+                });
+                await app.initialize();
+                // Finishes a sign-in redirect, or clears one the user backed out of (otherwise the next sign-in fails).
+                redirectResult = await app.handleRedirectPromise().catch(() => null);
+                pca = app;
+                return app;
+            })().catch(e => { pcaPromise = null; throw e; });
+        }
+        return pcaPromise;
+    }
+    const needsSignIn = e => !!e && (e.interactionRequired || e.name === 'InteractionRequiredAuthError' ||
+        ['interaction_required', 'login_required', 'consent_required', 'no_tokens_found', 'no_account_error', 'invalid_grant'].includes(e.errorCode));
+    function friendlyAuth(e) {
+        if (!e) return 'Something went wrong.';
+        if (e.errorCode === 'user_cancelled') return 'Sign-in was cancelled.';
+        if (e.errorCode === 'popup_window_error' || e.errorCode === 'empty_window_error') return 'Your browser blocked the sign-in window.';
+        if (/AADSTS50011/.test(e.message || '')) return 'This web address isn\'t set up for sign-in yet. Add it as a redirect URI on the app registration (see the README).';
+        if (/AADSTS50020|AADSTS90072/.test(e.message || '')) return 'Use a personal Microsoft account (Outlook.com, Hotmail, Live) for OneDrive sync.';
+        if (/AADSTS65001|AADSTS90094|admin/i.test(e.message || '')) return 'Your organization needs to approve this app. Use a personal Microsoft account instead.';
+        return (e.message || String(e)).split('\n')[0].slice(0, 200);
+    }
+    async function getToken() {
+        if (sync.tokenProvider) return sync.tokenProvider();
+        const app = await getPca();
+        const r = await app.acquireTokenSilent({ scopes: SYNC.scopes, account: sync.account });
+        return r.accessToken;
+    }
+    function setSync(status, message) {
+        sync.status = status;
+        sync.message = message || '';
+        updateSavePill();
+        renderSyncPanel();
+    }
+
+    async function signIn() {
+        if (!syncAvailable()) return;
+        setSync('signing-in');
+        try {
+            const app = await getPca();
+            let result;
+            try {
+                result = await app.loginPopup({ scopes: SYNC.scopes, prompt: 'select_account' });
+            } catch (e) {
+                if (e && (e.errorCode === 'popup_window_error' || e.errorCode === 'empty_window_error')) {
+                    // Popups blocked (common in installed apps on phones): sign in on the page itself instead.
+                    if (saveTimer) writeLocal();
+                    await app.loginRedirect({ scopes: SYNC.scopes, prompt: 'select_account', redirectUri: appBase });
+                    return;
+                }
+                throw e;
+            }
+            onSignedIn(result.account);
+        } catch (e) {
+            if (e && e.errorCode === 'interaction_in_progress' && pca) {
+                await pca.handleRedirectPromise().catch(() => null);
+                setSync(sync.account ? 'reauth' : 'off', 'Sign-in was interrupted. Try again.');
+                return;
+            }
+            setSync(sync.account ? 'error' : 'off', friendlyAuth(e));
+        }
+    }
+    async function signInAgain() {
+        if (!sync.account) return signIn();
+        setSync('signing-in');
+        try {
+            const app = await getPca();
+            const req = { scopes: SYNC.scopes, account: sync.account, loginHint: sync.account.username };
+            let r;
+            try {
+                r = await app.acquireTokenPopup(req);
+            } catch (e) {
+                if (e && (e.errorCode === 'popup_window_error' || e.errorCode === 'empty_window_error')) {
+                    if (saveTimer) writeLocal();
+                    await app.acquireTokenRedirect(Object.assign({ redirectUri: appBase }, req));
+                    return;
+                }
+                throw e;
+            }
+            onSignedIn(r.account || sync.account);
+        } catch (e) {
+            setSync('reauth', friendlyAuth(e));
+        }
+    }
+    function onSignedIn(acc) {
+        sync.gen++;
+        sync.account = acc;
+        if (pca && acc) pca.setActiveAccount(acc);
+        syncNow();
+    }
+    async function signOut() {
+        const choice = await confirmDialog({
+            title: 'Stop syncing on this device?',
+            body: 'Your trips stay in this browser and in OneDrive. Sign in again any time to pick up where you left off.',
+            buttons: [{ label: 'Cancel', value: 'cancel', cls: 'btn-ghost' }, { label: 'Stop syncing', value: 'ok', cls: 'btn-primary' }]
+        });
+        if (choice !== 'ok') return;
+        // MSAL's cache is left alone: Budget Builder shares it on the same site. The account's sync base is kept
+        // too, so signing in again later is a normal sync (deletions made meanwhile stay deleted).
+        sync.gen++;
+        clearTimeout(sync.timer);
+        sync.timer = 0;
+        sync.account = null;
+        writeJSON(SYNC_KEY, null);
+        setSync('off');
+    }
+
+    // The last copy this device and OneDrive agreed on, per account: { eTag, state }.
+    const baseKey = acct => SYNC_BASE_KEY + ':' + acct.homeAccountId;
+    const isNetworkError = e => !!e && (e.name === 'TimeoutError' || e.name === 'AbortError' ||
+        (e instanceof TypeError && /fetch|network|load failed/i.test(e.message || '')));
+    function gfetch(url, opts) {
+        const o = Object.assign({ cache: 'no-store' }, opts);
+        if (window.AbortSignal && AbortSignal.timeout) o.signal = AbortSignal.timeout(30000);
+        return fetch(url, o);
+    }
+    async function graphError(r) {
+        let detail = '';
+        try { const j = await r.json(); detail = (j.error && (j.error.message || j.error.code)) || ''; } catch (e) { /* not JSON */ }
+        const err = new Error('OneDrive said ' + r.status + (detail ? ': ' + detail : ''));
+        err.status = r.status;
+        if (r.status === 401) err.interactionRequired = true;
+        return err;
+    }
+    async function getMeta(token) {
+        const r = await gfetch(GRAPH_ITEM, { headers: { Authorization: 'Bearer ' + token } });
+        if (r.status === 404) return null;
+        if (!r.ok) throw await graphError(r);
+        return r.json();
+    }
+    async function downloadRemote(meta) {
+        const url = meta['@microsoft.graph.downloadUrl'];
+        if (!url) throw new Error('OneDrive didn\'t return a download link.');
+        const r = await gfetch(url);
+        if (!r.ok) throw await graphError(r);
+        let obj = null;
+        try { obj = JSON.parse(await r.text()); } catch (e) { obj = null; }
+        const st = obj && obj.state && typeof obj.state === 'object' ? obj.state : obj && Array.isArray(obj.trips) ? obj : null;
+        return st ? E.migrate(st) : null;
+    }
+    async function uploadRemote(token, st, eTag) {
+        const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+        if (eTag) headers['If-Match'] = eTag;
+        const body = JSON.stringify({ app: 'travel-budget-planner', version: 1, savedAt: new Date().toISOString(), state: Object.assign({}, st, { docId: 'onedrive', savedToFileAt: 0 }) });
+        const r = await gfetch(GRAPH_ITEM + ':/content' + (eTag ? '' : '?@microsoft.graph.conflictBehavior=fail'), { method: 'PUT', headers, body });
+        if (r.status === 409 || r.status === 412) return null;
+        if (!r.ok) throw await graphError(r);
+        return r.json();
+    }
+
+    function scheduleSync(ms) {
+        if (!sync.account) return;
+        clearTimeout(sync.timer);
+        sync.timer = setTimeout(() => { sync.timer = 0; syncNow(); }, ms == null ? SYNC_DELAY : ms);
+    }
+    function syncNow() {
+        if (!sync.account) return Promise.resolve();
+        clearTimeout(sync.timer);
+        sync.timer = 0;
+        if (sync.running) { sync.again = true; return sync.running; }
+        sync.running = runSync().finally(() => {
+            sync.running = null;
+            if (sync.again) { sync.again = false; scheduleSync(300); }
+            updateSavePill();
+            renderSyncPanel();
+        });
+        return sync.running;
+    }
+    async function runSync() {
+        if (navigator.onLine === false) { setSync('offline'); return; }
+        // Everything below belongs to this account; stop quietly if the user signs out or switches meanwhile.
+        const acct = sync.account, gen = sync.gen;
+        const live = () => gen === sync.gen;
+        setSync('syncing');
+        try {
+            for (let attempt = 0; attempt < 4; attempt++) {
+                const saved0 = readJSON(baseKey(acct));
+                const base = saved0 && saved0.state ? saved0.state : null;
+                const token = await getToken();
+                if (!live()) return;
+                const meta = await getMeta(token);
+                if (!live()) return;
+                // Unchanged since the last sync? Then OneDrive still holds the base copy; skip the download.
+                const remote = !meta ? null : base && meta.eTag && meta.eTag === saved0.eTag ? base : await downloadRemote(meta);
+                if (!live()) return;
+                if (saveTimer) writeLocal();
+                const r = E.syncMerge(base, state, remote);
+                // From here on, this device has everything in OneDrive's current copy. If the upload below fails,
+                // the next sync must not mistake those pulled changes for edits made here.
+                if (meta && remote && remote !== base) writeJSON(baseKey(acct), { eTag: meta.eTag, state: remote });
+                if (r.localChanged) {
+                    const merged = r.state;
+                    merged.docId = state.docId;
+                    merged.savedToFileAt = state.savedToFileAt;
+                    state = merged;
+                    memo = null;
+                    syncEpoch++;
+                    writeLocal();
+                    render();
+                    toast(!base ? 'Your trips from OneDrive are here.' : 'Updated with changes from your other devices.', { type: 'success' });
+                }
+                // Exactly what OneDrive holds after this round; later edits are compared against it.
+                const shared = JSON.parse(JSON.stringify(state));
+                let eTag = meta ? meta.eTag : null;
+                if (r.remoteChanged || !meta) {
+                    const res = await uploadRemote(token, shared, meta ? eTag : null);
+                    if (!live()) return;
+                    if (!res) continue; // another device saved first: merge with theirs and try again
+                    eTag = res.eTag || null;
+                }
+                writeJSON(baseKey(acct), { eTag, state: shared });
+                sync.lastSyncAt = Date.now();
+                writeJSON(SYNC_KEY, { homeAccountId: acct.homeAccountId, username: acct.username || '', lastSyncAt: sync.lastSyncAt });
+                setSync('synced');
+                return;
+            }
+            setSync('error', 'OneDrive kept changing while saving. It will try again with your next edit.');
+        } catch (e) {
+            if (!live()) return;
+            if (needsSignIn(e)) setSync('reauth', 'Your Microsoft sign-in has expired.');
+            else if (navigator.onLine === false || isNetworkError(e)) setSync('offline');
+            else setSync('error', friendlyAuth(e));
+        }
+    }
+
+    async function restoreSession() {
+        if (!syncAvailable()) return;
+        const record = readJSON(SYNC_KEY);
+        const authResponse = /[#&](code|error)=/.test(location.hash) && /[#&]state=/.test(location.hash);
+        if (!record && !authResponse) return;
+        if (record) sync.lastSyncAt = record.lastSyncAt || 0;
+        if (navigator.onLine === false) { setSync('offline'); return; }
+        try {
+            const app = await getPca();
+            if (redirectResult && redirectResult.account) {
+                const acc = redirectResult.account;
+                redirectResult = null;
+                onSignedIn(acc);
+                return;
+            }
+            let acc = record && record.homeAccountId ? app.getAccountByHomeId(record.homeAccountId) : null;
+            if (!acc && record && record.username) {
+                // MSAL's cache doesn't always survive a browser restart; try signing in silently first.
+                setSync('signing-in');
+                try {
+                    const r = await app.ssoSilent({ scopes: SYNC.scopes, loginHint: record.username });
+                    if (r && r.account && r.account.homeAccountId === record.homeAccountId) acc = r.account;
+                } catch (e) { /* needs the user */ }
+            }
+            if (!acc) { sync.account = null; setSync(record ? 'reauth' : 'off', record ? 'Sign in again to keep syncing on this device.' : ''); return; }
+            app.setActiveAccount(acc);
+            onSignedIn(acc);
+        } catch (e) {
+            setSync(record ? 'error' : 'off', friendlyAuth(e));
+        }
+    }
+    function ago(ms) {
+        if (!ms) return 'not yet';
+        const s = Math.round((Date.now() - ms) / 1000);
+        if (s < 45) return 'just now';
+        if (s < 3600) return Math.round(s / 60) + ' min ago';
+        const d = new Date(ms);
+        const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        return new Date().toDateString() === d.toDateString() ? 'at ' + time : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' + time;
+    }
+    const SYNC_LABEL = { off: 'Not syncing', 'signing-in': 'Signing in…', syncing: 'Syncing…', synced: 'Synced', offline: 'Offline', reauth: 'Sign in again', error: 'Sync problem' };
+    function syncPillState() {
+        if (!syncAvailable()) return null;
+        if (sync.status === 'off' && !sync.account) return { label: 'Saved in browser', title: 'Saved in this browser only. Click to keep your trips in OneDrive on all your devices.', cls: '' };
+        if (sync.account && (sync.timer || sync.running) && sync.status !== 'reauth') return { label: 'Syncing…', title: 'Saving to OneDrive…', cls: 'busy' };
+        const label = SYNC_LABEL[sync.status] || 'Synced';
+        const warn = ['offline', 'reauth', 'error'].includes(sync.status);
+        const title = sync.status === 'synced' ? 'Saved in this browser and in OneDrive. Last synced ' + ago(sync.lastSyncAt) + '.'
+            : sync.status === 'offline' ? 'You\'re offline. Changes are saved in this browser and will sync when you\'re back online.'
+            : sync.message || label;
+        return { label, title, cls: warn ? 'dirty' : sync.status === 'syncing' || sync.status === 'signing-in' ? 'busy' : '' };
+    }
+
+    function renderSyncPanel() {
+        const body = $('#syncBody');
+        if (!body || !$('#syncDialog').open) return;
+        let html;
+        if (!syncAvailable()) {
+            html = h`<div class="sync-hero">${icon('cloud')}<div><b class="sync-title">Sync needs the web version</b>
+                <p>This copy is a file on your computer, so it saves in this browser and, with <b>Save file</b>, inside the file itself. To keep your trips in OneDrive on every device, open the planner from <a href="${SYNC.site}" target="_blank" rel="noopener">${SYNC.site.replace(/^https:\/\//, '').replace(/\/$/, '')}</a>, load your trips with <b>Open backup</b>, then sign in.</p></div></div>`;
+        } else if (!sync.account) {
+            html = h`<div class="sync-hero">${icon('cloud')}<div><b class="sync-title">Your trips on every device</b>
+                <p>Sign in with your personal Microsoft account and the planner keeps a copy in your OneDrive, in <b>${SYNC.folder}</b>. Sign in on your phone or another computer and your trips are there.</p></div></div>
+                <ul class="sync-facts">
+                    <li>The planner can only see its own app folder, not the rest of your OneDrive.</li>
+                    <li>Changes sync a few seconds after you make them. Edits from different devices are combined; if the same trip changed on two devices, the latest edit wins.</li>
+                    <li>Everything still saves in this browser, so it works offline.</li>
+                </ul>
+                ${sync.message ? h`<p class="sync-msg" role="alert">${sync.message}</p>` : ''}
+                <div class="sync-actions"><button type="button" class="btn btn-ink" data-sync="${sync.status === 'reauth' ? 'reauth' : 'signin'}" ${sync.status === 'signing-in' ? 'disabled' : ''}>${icon('cloud')}<span>${sync.status === 'signing-in' ? 'Signing in…' : 'Sign in with Microsoft'}</span></button></div>`;
+        } else {
+            const p = syncPillState();
+            html = h`<div class="sync-state ${p.cls === 'dirty' ? 'warn' : p.cls}"><span class="dot"></span><div><b>${p.label}</b><span>${sync.account.username || 'Signed in'} · last synced ${ago(sync.lastSyncAt)}</span></div></div>
+                ${sync.message ? h`<p class="sync-msg" role="alert">${sync.message}</p>` : ''}
+                <p class="confirm-body" style="font-size:15px">Saved in this browser and in OneDrive › ${SYNC.folder} › ${SYNC.fileName}. Open the planner on another device and sign in with the same account to see the same trips.</p>
+                <div class="sync-actions">
+                    ${sync.status === 'reauth' ? h`<button type="button" class="btn btn-ink" data-sync="reauth">Sign in again</button>` : h`<button type="button" class="btn btn-ink" data-sync="sync" ${sync.running ? 'disabled' : ''}>${icon('refresh')}<span>Sync now</span></button>`}
+                    <button type="button" class="btn btn-ghost" data-sync="signout">Stop syncing on this device</button>
+                </div>`;
+        }
+        body.innerHTML = toHtml(html);
+    }
+    function openSync() {
+        const d = $('#syncDialog');
+        if (!d.open) d.showModal();
+        renderSyncPanel();
+        // Load the sign-in library ahead of the click so the sign-in window isn't blocked.
+        if (syncAvailable() && !sync.account) getPca().catch(() => {});
+    }
+    function onSyncClick(e) {
+        const b = e.target.closest('[data-sync]');
+        if (!b || b.disabled) return;
+        const a = b.dataset.sync;
+        if (a === 'signin') signIn();
+        else if (a === 'reauth') signInAgain();
+        else if (a === 'sync') syncNow();
+        else if (a === 'signout') signOut();
+    }
+    function startSync() {
+        $('#syncBody').addEventListener('click', onSyncClick);
+        if (!syncAvailable()) return;
+        document.addEventListener('visibilitychange', () => {
+            if (!sync.account) return;
+            if (document.visibilityState === 'hidden' && sync.timer) syncNow();
+            else if (document.visibilityState === 'visible' && Date.now() - sync.lastSyncAt > 30000) syncNow();
+        });
+        window.addEventListener('online', () => { if (sync.account) syncNow(); else if (readJSON(SYNC_KEY)) restoreSession(); });
+        window.addEventListener('offline', () => { if (sync.account) setSync('offline'); });
+        // Coming back (browser Back) from an abandoned sign-in redirect: clear MSAL's in-progress marker.
+        window.addEventListener('pageshow', e => { if (e.persisted && pca) pca.handleRedirectPromise().catch(() => null); });
+        setInterval(() => { if ($('#syncDialog').open && !sync.running) renderSyncPanel(); }, 30000);
+        restoreSession();
+    }
+    window.TBPSync = {
+        syncNow, status: () => sync.status,
+        // Lets tests drive a sync without signing in
+        _test: { setAccount(a) { sync.gen++; sync.account = a; }, setTokenProvider(fn) { sync.tokenProvider = fn; } }
+    };
+
     // ---------- events ----------
     const ACTIONS = {
         'toggle-leg': el => toggleLeg(el.dataset.trip, el.dataset.id),
@@ -3517,11 +4193,17 @@
         'goto-year': el => setYear(+el.dataset.year),
         'goto-trip': el => { if (findTrip(el.dataset.id)) go(tripHash(el.dataset.id)); },
         'toggle-task': el => toggleTaskDone(el.dataset.trip, el.dataset.id),
+        'add-payback': el => addPayback(el.dataset.id),
+        'delete-payback': el => deletePayback(el.dataset.trip, el.dataset.id),
+        'payback-received': el => paybackReceived(el.dataset.trip, el.dataset.id),
         'complete-trip': el => completeTrip(el.dataset.id),
         'filter': el => { ui.filter = el.dataset.id; writeUi(); renderChips(); renderTripList(); refresh(); const c = $(`#statusChips [data-id="${CSS.escape(ui.filter)}"]`); if (c) c.focus(); },
         'clear-filters': () => clearFilters(),
         'toggle-menu': () => setMenu($('#mainMenu').hidden),
         'save-file': () => saveFile(),
+        'open-sync': () => openSync(),
+        'sync-backup': () => { $('#syncDialog').close(); downloadBackup(); },
+        'sync-save': () => { $('#syncDialog').close(); saveFile(); },
         'backup': () => downloadBackup(),
         'open-file': () => pickFile('.json,.html,.htm', openDataFile),
         'import-excel': () => pickFile('.xlsx', importExcel),
@@ -3645,11 +4327,14 @@
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) writeLocal(); });
         window.addEventListener('storage', e => {
             if (e.key !== docKey || !e.newValue) return;
-            let other;
-            try { other = E.migrate(JSON.parse(e.newValue)); } catch (err) { return; }
+            let other, rawOther;
+            try { rawOther = JSON.parse(e.newValue); other = E.migrate(rawOther); } catch (err) { return; }
             if (other.docId !== state.docId && state.docId !== 'default') return;
-            if (other.updatedAt > state.updatedAt) {
+            if ((rawOther.writtenAt || other.updatedAt) > (state.writtenAt || state.updatedAt)) {
+                other.writtenAt = rawOther.writtenAt;
                 state = other;
+                memo = null;
+                syncEpoch++;
                 render();
                 toast('Updated with changes from another tab.');
             }
@@ -3698,9 +4383,11 @@
         if (pick.newerThanFile && fileState && E.hasContent(fileState)) note = 'Showing newer changes from this browser. Save file to put them in the file too.';
         if (note) writeLocal();
 
+        if (IS_HTTP) $('#savePill').dataset.action = 'open-sync';
         bindEvents();
         setupDrag();
         applyRoute();
+        startSync();
         if (note) toast(note, { timeout: 7000 });
 
         if (IS_HTTP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

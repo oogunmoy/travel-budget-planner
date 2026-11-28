@@ -283,6 +283,91 @@ export function run(E) {
         st.trips.push(E.normTrip({ name: 'x', year: 2027 }));
         eq(E.yearsWithData(st), [2025, 2027]);
     });
+    // ---- trips paid for someone else ----
+    test('paybacks come off the cost and what is still owed is tracked', () => {
+        const t = E.normTrip({ name: 'Mom\'s 70th', forWho: 'Mom', sharedExpenses: { flights: { actual: 1200 } }, paybacks: [{ from: 'Mom', amount: 500, received: 200 }, { from: 'Aunt', amount: 100, received: 100 }] });
+        eq(E.tripReceived(t), 300);
+        eq(E.tripOwed(t), 300);
+        eq(E.tripOOP(t), 900);
+        eq(t.counts, true, 'counts toward the budget unless switched off');
+        eq(E.normTrip({ name: 'x' }).paybacks, []);
+    });
+    test('trips switched out of the budget are tracked separately', () => {
+        const st = E.freshState();
+        st.years[2026] = { budget: 5000, notes: '' };
+        st.trips.push(E.normTrip({ name: 'Mine', year: 2026, status: 'booked', startDate: '2026-05-01', endDate: '2026-05-04', sharedExpenses: { flights: { actual: 1000 } } }));
+        st.trips.push(E.normTrip({ name: 'For Mom', year: 2026, status: 'booked', forWho: 'Mom', counts: false, startDate: '2026-06-01', endDate: '2026-06-10', sharedExpenses: { flights: { actual: 800 } }, paybacks: [{ from: 'Mom', amount: 300 }] }));
+        st.trips.push(E.normTrip({ name: 'Counted gift', year: 2026, status: 'completed', forWho: 'Mom', startDate: '2026-02-01', endDate: '2026-02-05', sharedExpenses: { flights: { actual: 400 } } }));
+        const s = E.yearSummary(st, 2026);
+        eq(s.projected, 1400, 'mine + counted gift');
+        eq(s.others, 800);
+        eq(s.othersCount, 1);
+        eq(s.owed, 300);
+        eq(s.tripCount, 2);
+        eq(s.counts.booked, 2, 'status counts include every trip');
+        eq(s.budgetCounts.booked, 1, 'budget tiles only count counted trips');
+        eq(s.nights, 3, 'nights only count your own trips');
+        eq(s.ownSpend, 1000, 'cost per night uses your own trips only');
+        eq(E.tripTimeline(st, '2026-04-01').next.name, 'Mine', 'countdowns ignore trips for others');
+        ok(E.matchesSearch(st.trips[1], 'mom'));
+    });
+
+    // ---- OneDrive sync merge ----
+    const doc = (trips, extra) => Object.assign(E.freshState(), { trips: trips.map(t => E.normTrip(t)) }, extra || {});
+    test('first sync keeps trips from both devices', () => {
+        const local = doc([{ id: 'a', name: 'A', year: 2026 }], { updatedAt: 10 });
+        const remote = doc([{ id: 'b', name: 'B', year: 2026 }], { updatedAt: 20 });
+        const r = E.syncMerge(null, local, remote);
+        eq(r.state.trips.map(t => t.id).sort(), ['a', 'b']);
+        eq([r.localChanged, r.remoteChanged], [true, true]);
+    });
+    test('first sync on a new device keeps the real budgets and currency', () => {
+        const remote = doc([{ id: 'a', name: 'A', year: 2025 }], { updatedAt: 10, settings: { homeCurrency: 'GBP' }, years: { 2025: { budget: 31073.18, notes: 'n' }, 2026: { budget: 30000, notes: '' } } });
+        const local = doc([], { updatedAt: 99, years: { 2026: { budget: 0, notes: '' } } });
+        const r = E.syncMerge(null, local, remote);
+        eq([r.state.years['2025'].budget, r.state.years['2026'].budget, r.state.settings.homeCurrency], [31073.18, 30000, 'GBP']);
+        eq([r.localChanged, r.remoteChanged], [true, false]);
+        const busy = doc([{ id: 'b', name: 'B', year: 2026 }], { updatedAt: 99 });
+        eq(E.syncMerge(null, busy, remote).state.settings.homeCurrency, 'GBP', 'a new device with a trip still takes the synced currency');
+    });
+    test('a sync that only pulls changes keeps the newest edit time', () => {
+        const base = doc([{ id: 'x', name: 'X', year: 2026 }], { updatedAt: 1 });
+        const local = doc([{ id: 'x', name: 'X', year: 2026 }], { updatedAt: 1 });
+        const remote = doc([{ id: 'x', name: 'X on phone', year: 2026 }], { updatedAt: 9 });
+        eq(E.syncMerge(base, local, remote).state.updatedAt, 9);
+    });
+    test('sync takes the side that changed and keeps deletions', () => {
+        const base = doc([{ id: 'a', name: 'A', year: 2026 }, { id: 'b', name: 'B', year: 2026 }]);
+        const local = doc([{ id: 'a', name: 'A edited here', year: 2026 }, { id: 'b', name: 'B', year: 2026 }], { updatedAt: 5 });
+        const remote = doc([{ id: 'a', name: 'A', year: 2026 }], { updatedAt: 9 });
+        const r = E.syncMerge(base, local, remote);
+        eq(r.state.trips.map(t => t.name), ['A edited here'], 'local edit kept, remote deletion of B applied');
+        eq([r.localChanged, r.remoteChanged], [true, true]);
+    });
+    test('sync keeps a trip edited on one side even if the other deleted it', () => {
+        const base = doc([{ id: 'a', name: 'A', year: 2026 }]);
+        const local = doc([], { updatedAt: 5 });
+        const remote = doc([{ id: 'a', name: 'A renamed', year: 2026 }], { updatedAt: 3 });
+        eq(E.syncMerge(base, local, remote).state.trips.map(t => t.name), ['A renamed']);
+    });
+    test('when both edit the same trip the newer copy wins', () => {
+        const base = doc([{ id: 'a', name: 'A', year: 2026 }]);
+        const local = doc([{ id: 'a', name: 'Local', year: 2026 }], { updatedAt: 5 });
+        const remote = doc([{ id: 'a', name: 'Remote', year: 2026 }], { updatedAt: 9 });
+        eq(E.syncMerge(base, local, remote).state.trips[0].name, 'Remote');
+        eq(E.syncMerge(base, Object.assign(local, { updatedAt: 99 }), remote).state.trips[0].name, 'Local');
+    });
+    test('sync merges year budgets separately and reports no change when equal', () => {
+        const base = doc([], { years: { 2026: { budget: 1000, notes: '' }, 2027: { budget: 0, notes: '' } } });
+        const local = doc([], { years: { 2026: { budget: 1500, notes: '' }, 2027: { budget: 0, notes: '' } }, updatedAt: 2 });
+        const remote = doc([], { years: { 2026: { budget: 1000, notes: '' }, 2027: { budget: 800, notes: '' } }, updatedAt: 3 });
+        const r = E.syncMerge(base, local, remote);
+        eq([r.state.years[2026].budget, r.state.years[2027].budget], [1500, 800]);
+        const same = E.syncMerge(r.state, r.state, JSON.parse(JSON.stringify(r.state)));
+        eq([same.localChanged, same.remoteChanged], [false, false]);
+        eq(E.syncMerge(null, local, null).remoteChanged, true, 'nothing in OneDrive yet');
+    });
+
     // ---- airport codes ----
     test('placeCode knows common airports and falls back sensibly', () => {
         eq(E.placeCode('Lagos, Nigeria'), 'LOS');

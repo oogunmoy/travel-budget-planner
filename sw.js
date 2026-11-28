@@ -1,10 +1,10 @@
 /*
  * Travel Budget Planner service worker: lets the installed app open offline.
  * Network first (so updates show up right away), falling back to the cached copy.
- * Your trip data is never cached here; it lives in the page's localStorage.
+ * Your trip data is never cached here; it lives in the page's localStorage (and your OneDrive, if you sync).
  * Bump CACHE when the file list changes.
  */
-const CACHE = 'travel-budget-v3';
+const CACHE = 'travel-budget-v4';
 const SHELL = [
     './',
     'index.html',
@@ -31,9 +31,12 @@ self.addEventListener('fetch', event => {
     if (req.method !== 'GET') return;
     const url = new URL(req.url);
     const sameOrigin = url.origin === self.location.origin;
-    // The pinned Excel library is cached once used; exchange-rate lookups are never cached here.
-    const isLibrary = url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/exceljs@');
+    // The pinned Excel and sign-in libraries are cached once used. Exchange rates, sign-in and OneDrive
+    // requests always go to the network.
+    const isLibrary = url.hostname === 'cdn.jsdelivr.net' && (url.pathname.includes('/exceljs@') || url.pathname.includes('/@azure/msal-browser@'));
     if (!sameOrigin && !isLibrary) return;
+    // The sign-in popup lands on auth.html with the result in the URL; never answer it from the cache.
+    if (sameOrigin && url.pathname.endsWith('/auth.html')) return;
 
     event.respondWith(
         fetch(req).then(res => {
