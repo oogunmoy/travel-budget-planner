@@ -389,5 +389,64 @@ export function run(E) {
         eq(E.tripCodes(E.normTrip({ name: 'z' })).from, null);
     });
 
+    test('exprTerms lists the amounts that make up a sum', () => {
+        eq(E.exprTerms('44.30 + 9.12 + 24.11').map(x => x.value), [44.3, 9.12, 24.11]);
+        eq(E.exprTerms('416.24 - 24.24 + 758.18').map(x => x.value), [416.24, -24.24, 758.18]);
+        const m = E.exprTerms('2 x 118.8 + 5 x 60');
+        eq(m.map(x => [x.text, x.value]), [['2 x 118.8', 237.6], ['5 x 60', 300]]);
+        eq(E.exprTerms('(80+20)*1.2 + 10').map(x => x.value), [120, 10]);
+        eq(E.exprTerms('-5 + 20').map(x => x.value), [-5, 20]);
+        eq(E.exprTerms('$1,200 + 3').map(x => x.value), [1200, 3]);
+        eq(E.exprTerms('300'), [{ text: '300', value: 300, ok: true }]);
+        eq(E.exprTerms(''), []);
+        const total = E.exprTerms('108.73 + 12.51 + 31.23 +18.69').reduce((a, x) => a + x.value, 0);
+        eq(E.round2(total), E.evalExpr('108.73 + 12.51 + 31.23 +18.69').value);
+        eq(E.exprTerms('10 + abc').map(x => x.ok), [true, false]);
+    });
+
+    test('placeOf reads cities, states and countries the way people type them', () => {
+        const p = x => { const r = E.placeOf(x); return r && [r.city, r.country, r.state]; };
+        eq(p('Dakar, Senegal'), ['Dakar', 'SN', '']);
+        eq(p('Seattle, WA'), ['Seattle', 'US', 'WA']);
+        eq(p('Atlanta, GA'), ['Atlanta', 'US', 'GA']);
+        eq(p('London, GB'), ['London', 'GB', '']);
+        eq(p('New York'), ['New York', 'US', 'NY']);
+        eq(p('Chicago'), ['Chicago', 'US', 'IL']);
+        eq(p('Harrisburg, PA'), ['Harrisburg', 'US', 'PA']);
+        eq(p('Houston, Texas'), ['Houston', 'US', 'TX']);
+        eq(p('Montenegro (via DBV)'), ['', 'ME', '']);
+        eq(p('Providenciales, Turks & Caicos'), ['Providenciales', 'TC', '']);
+        eq(p('Dubai, United Arab Emirates'), ['Dubai', 'AE', '']);
+        eq(p('Todos Santos, Mexico'), ['Todos Santos', 'MX', '']);
+        eq(p('Uyo'), ['Uyo', 'NG', '']);
+        eq(p('Somewhere'), ['Somewhere', '', '']);
+        eq(E.placeOf('  '), null);
+    });
+
+    test('yearHighlights counts places, firsts and standout trips for one year', () => {
+        const st = E.normState({ trips: [
+            { id: 'a', name: 'Old Paris', year: 2025, status: 'completed', startLocation: 'Portland, OR', startDate: '2025-05-01', endDate: '2025-05-05', legs: [{ destination: 'Paris, France' }, { destination: 'New York' }] },
+            { id: 'b', name: 'Dakar + Lagos', year: 2026, status: 'completed', startLocation: 'Portland, OR', startDate: '2026-03-31', endDate: '2026-04-19', highlights: 'Gorée Island\n- Birthday dinner\n\n', sharedExpenses: { flights: { actual: 3000 } }, legs: [{ destination: 'Dakar, Senegal', expenses: { activities: { actual: 1000 } } }, { destination: 'Lagos, Nigeria' }, { destination: 'Portland, OR' }] },
+            { id: 'c', name: 'NYFW', year: 2026, status: 'completed', startLocation: 'Portland, OR', startDate: '2026-09-09', endDate: '2026-09-16', sharedExpenses: { accommodation: { actual: 5000 } }, legs: [{ destination: 'New York' }] },
+            { id: 'd', name: 'Paris again', year: 2026, status: 'booked', startLocation: 'Portland, OR', startDate: '2026-12-20', endDate: '2026-12-22', legs: [{ destination: 'Paris, France' }] },
+            { id: 'e', name: "Mum's flight", year: 2026, status: 'completed', forWho: 'Mum', counts: false, startLocation: 'Houston, TX', startDate: '2026-08-15', sharedExpenses: { flights: { actual: 293.4 } }, legs: [{ destination: 'Edmonton, Canada' }] },
+            { id: 'f', name: 'Someday', year: 2026, status: 'wishlist', legs: [{ destination: 'Tokyo, Japan' }] }
+        ] });
+        const y = E.yearHighlights(st, 2026, '2026-11-30');
+        eq(y.trips, 3);
+        eq(y.countries.map(c => [c.name, c.upcoming]), [['Nigeria', false], ['Senegal', false], ['France', true]]);
+        eq(y.states.map(s => s.name), ['New York']);
+        eq(y.cities.map(c => c.name), ['Dakar', 'Lagos', 'New York', 'Paris']);
+        eq(y.firsts.countries.map(c => c.key), ['NG', 'SN']);
+        eq(y.firsts.cities.map(c => c.name), ['Dakar', 'Lagos']);
+        eq(y.longest.trip.id, 'b');
+        eq(y.biggest.trip.id, 'c');
+        eq(y.activities.total, 1000);
+        eq(y.forOthers, [{ who: 'Mum', trips: 1, cost: 293.4 }]);
+        eq(y.moments.map(m => m.text), ['Gorée Island', 'Birthday dinner']);
+        ok(y.hasEarlier);
+        eq(E.normTrip({ name: 'x', highlights: 'Concert' }).highlights, 'Concert');
+    });
+
     return results;
 }

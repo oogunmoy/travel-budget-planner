@@ -445,6 +445,48 @@
         .lrow .sub { grid-column: 3 / 5; text-align: right; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
         .lrow .sub:empty { display: none; }
         .exp-f { font: italic 700 13px/1 var(--serif); color: var(--accent); }
+        .exp-f small { font: 700 10px/1 var(--sans); font-style: normal; margin-left: 2px; color: var(--ink-3); }
+        .lrow { position: relative; }
+        /* The amounts behind a sum, shown under the box while you're in it */
+        .bd { position: absolute; left: 0; right: 0; top: calc(100% - 2px); z-index: 40; background: var(--card); border: 1.5px solid var(--rule); box-shadow: 0 12px 30px rgba(0, 0, 0, .18); padding: 10px 12px 12px; cursor: default; }
+        .bd[hidden] { display: none; }
+        .bd-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--hair); }
+        .bd-total { font: 400 20px/1 var(--serif); }
+        .bd-list { list-style: none; margin: 0; padding: 0; max-height: 236px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); column-gap: 14px; counter-reset: bd; }
+        .bd-list li { counter-increment: bd; display: flex; align-items: baseline; gap: 6px; padding: 4px 0; border-bottom: 1px dotted var(--hair); font-size: 13.5px; font-variant-numeric: tabular-nums; min-width: 0; }
+        .bd-list li::before { content: counter(bd); font: 700 10px/1 var(--sans); color: var(--ink-4); min-width: 16px; text-align: right; }
+        .bd-list .v { font-weight: 650; white-space: nowrap; }
+        .bd-list .f { font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bd-list li.neg .v { color: var(--good); }
+        .bd-list li.bad .v { color: var(--bad); font-weight: 400; }
+        .bd-note { font-size: 12px; color: var(--bad); margin-top: 6px; }
+        /* Your year in travel (Overview) */
+        .sub-head { display: flex; justify-content: space-between; align-items: baseline; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--hair); }
+        .sub-head .kicker { color: var(--ink); }
+        .yr-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--hair); }
+        .yr-tile { padding: 2px 16px 16px; border-right: 1px solid var(--hair); min-width: 0; }
+        .yr-tile:first-child { padding-left: 0; }
+        .yr-tile:last-child { border-right: 0; }
+        .yr-tile .v { font: 400 34px/1.05 var(--serif); letter-spacing: -.02em; margin-top: 6px; }
+        .yr-tile .s { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+        .yr-chips { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 8px; font-size: 13px; line-height: 1.35; }
+        .yr-chip { color: var(--ink-2); }
+        .yr-chip.up { color: var(--ink-4); font-style: italic; }
+        .yr-chip.first { color: var(--accent); font-weight: 650; }
+        .yr-chip.more { color: var(--ink-3); }
+        .yr-legend { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
+        .yr-facts { list-style: none; margin: 14px 0 0; padding: 0; }
+        .yr-facts li { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--hair-2); font-size: 14px; }
+        .yr-facts .k { font: 700 10.5px/1.6 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+        .yr-facts a, .yr-moments a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--hair); }
+        .yr-facts a:hover, .yr-moments a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+        .yr-moments { list-style: none; margin: 0; padding: 0; }
+        .yr-moments li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px dotted var(--hair); }
+        .yr-moments .txt { font: italic 16px/1.4 var(--serif); min-width: 0; }
+        .yr-moments a { flex: none; max-width: 45%; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .yr-hint { font: italic 15px/1.5 var(--serif); color: var(--ink-3); }
+        .pay-other { margin-top: 28px; font-size: 13px; color: var(--ink-3); }
+        .pay-other .link { margin: 0 2px 0 4px; }
         .ledger-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; border-top: 1.5px solid var(--rule); margin-top: -1px; padding-top: 10px; }
         .ledger-foot .v { font: 400 24px/1 var(--serif); }
         .tip { display: flex; align-items: center; gap: 8px; font: italic 14px/1.4 var(--serif); color: var(--ink-3); margin-bottom: 8px; }
@@ -661,6 +703,11 @@
             .sort { width: 100%; }
             .search { max-width: none; }
             .ledger { grid-template-columns: minmax(0, 1fr); }
+            .yr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .yr-tile:nth-child(2n) { border-right: 0; }
+            .yr-tile:nth-child(2n + 1) { padding-left: 0; }
+            .yr-tile:nth-child(-n + 2) { border-bottom: 1px solid var(--hair); padding-bottom: 14px; margin-bottom: 10px; }
+            .yr-facts li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
             .form-grid { grid-template-columns: minmax(0, 1fr); }
             .leg-toggle { grid-template-columns: 46px minmax(0, 1fr) auto 22px; gap: 10px; }
             .leg-no { font-size: 34px; }
@@ -780,10 +827,12 @@
             <div class="ov-grid">
                 <div>
                     <div class="sec-head"><h2 data-calc="ov-dep-title">Departures</h2><a class="link" href="#/trips">All trips</a></div>
+                    <div data-calc="ov-year"></div>
+                    <div data-calc="ov-next-head"></div>
                     <div class="pass-list" data-calc="ov-departures"></div>
                 </div>
                 <aside>
-                    <div class="sec-head"><h2>Due soon</h2><a class="link" href="#/payments">All payments</a></div>
+                    <div class="sec-head"><h2 data-calc="ov-due-title">Due soon</h2><a class="link" href="#/payments">All payments</a></div>
                     <div data-calc="ov-due"></div>
                     <div data-calc="ov-attn"></div>
                 </aside>
@@ -821,7 +870,7 @@
         <!-- Payments -->
         <section class="view" data-view="payments" aria-labelledby="payTitle" hidden>
             <header class="page-head">
-                <div><div class="kicker">Deposits, balances &amp; to-dos · every trip</div><h1 id="payTitle">Payments<em>.</em></h1></div>
+                <div><div class="kicker" data-calc="pay-kicker">Deposits, balances &amp; to-dos</div><h1 id="payTitle">Payments<em>.</em></h1></div>
             </header>
             <div data-calc="payments"></div>
         </section>
@@ -945,6 +994,7 @@
                     <h3>Your budget</h3>
                     <ul>
                         <li>Set an <b>annual budget</b> on the Overview, then add trips.</li>
+                        <li>The Overview is about the year you pick at the top: <b>Your year in travel</b> counts the countries, US states and cities you went to (lighter ones are still to come), your firsts, and standout trips. Add <b>Highlights</b> on a trip's page to collect your favourite moments there.</li>
                         <li>A trip's <b>status</b> decides how it counts: <b>Completed</b> is spent, <b>Booked</b> is committed, <b>Planned</b> is an estimate. <b>Wishlist</b> trips don't count, but the Overview tells you whether they'd fit.</li>
                         <li><b>Out of pocket</b> = trip cost − points − credits. What's left = budget − out of pocket.</li>
                         <li>A trip counts toward the year it starts in. Change <b>Counts toward</b> on the trip to charge it to another year.</li>
@@ -961,7 +1011,7 @@
                 <section>
                     <h3>Typing amounts</h3>
                     <ul>
-                        <li>Type math in any amount: <code>10 + 7.50</code>, <code>150 x 3</code>, <code>6000 / 8</code> for your share of a group villa.</li>
+                        <li>Type math in any amount: <code>10 + 7.50</code>, <code>150 x 3</code>, <code>6000 / 8</code> for your share of a group villa. Click back into an amount and every figure that adds up to it is listed under the box.</li>
                         <li>Click back in to see or edit the formula. Amounts with a formula show <i>ƒ</i>.</li>
                         <li><kbd>Enter</kbd> works it out; <kbd>Esc</kbd> undoes the edit.</li>
                     </ul>
@@ -977,7 +1027,7 @@
                     <h3>Payments &amp; to-dos</h3>
                     <ul>
                         <li>Add deposits, balances and deadlines to a trip, with a due date and amount.</li>
-                        <li>The <b>Payments</b> page lists everything across all trips; <b>Due soon</b> on the Overview shows the next few.</li>
+                        <li>The <b>Payments</b> page lists the payments and paybacks for the year you're looking at (a link at the bottom shows what's open in other years); <b>Due soon</b> on the Overview shows the next few.</li>
                     </ul>
                 </section>
                 <section>
@@ -1162,6 +1212,36 @@
         }
     }
 
+    // The separate amounts in a sum, for showing what adds up to a total: "20 + 2 x 15 - 5" →
+    // [{text:'20', value:20}, {text:'2 x 15', value:30}, {text:'5', value:-5}]. Brackets stay one item.
+    function exprTerms(input) {
+        const raw = str(input).trim();
+        if (!raw) return [];
+        const out = [];
+        let depth = 0, cur = '', sign = 1, seenDigit = false;
+        const push = () => {
+            const text = cur.trim();
+            if (text) {
+                const r = evalExpr(text);
+                out.push({ text, value: r.ok ? round2(sign * r.value) : null, ok: r.ok });
+            }
+            cur = ''; seenDigit = false;
+        };
+        for (const ch of raw.replace(/[\u2212\u2012\u2013\u2014]/g, '-')) {
+            if (ch === '(') depth++;
+            if (ch === ')') depth = Math.max(0, depth - 1);
+            if ((ch === '+' || ch === '-') && depth === 0) {
+                // a + or - only splits items once the current item has a number in it ("x -5" keeps its sign)
+                if (seenDigit && !/[*/x×÷]\s*$/i.test(cur)) { push(); sign = ch === '-' ? -1 : 1; continue; }
+                if (!cur.trim() && !seenDigit) { if (ch === '-') sign = -sign; continue; }
+            }
+            if (/\d/.test(ch)) seenDigit = true;
+            cur += ch;
+        }
+        push();
+        return out;
+    }
+
     // ---------- model ----------
     function emptyCells() {
         const c = {};
@@ -1243,6 +1323,7 @@
             forWho: str(t.forWho).trim(),
             counts: t.counts !== false,
             notes: str(t.notes),
+            highlights: str(t.highlights),
             sharedExpenses: normCells(t.sharedExpenses),
             legs: Array.isArray(t.legs) ? t.legs.map(normLeg) : [],
             tasks: Array.isArray(t.tasks) ? t.tasks.map(normTask) : [],
@@ -1517,7 +1598,7 @@
     function matchesSearch(t, q) {
         q = str(q).trim().toLowerCase();
         if (!q) return true;
-        const hay = [t.name, t.startLocation, t.endLocation, t.notes, t.forWho]
+        const hay = [t.name, t.startLocation, t.endLocation, t.notes, t.highlights, t.forWho]
             .concat((t.legs || []).flatMap(l => [l.destination, l.notes, l.currency]))
             .concat((t.tasks || []).map(k => k.text))
             .concat((t.paybacks || []).map(p => p.from))
@@ -1590,6 +1671,149 @@
         if (starts.length) t.startDate = starts[0];
         if (ends.length) t.endDate = ends[ends.length - 1];
         return t;
+    }
+
+    // ---------- places & the year in travel ----------
+    const COUNTRY_NAME = {};
+    ('US United States|GB United Kingdom|IE Ireland|FR France|ES Spain|PT Portugal|IT Italy|DE Germany|NL Netherlands|BE Belgium|LU Luxembourg|CH Switzerland|AT Austria|' +
+        'MC Monaco|DK Denmark|SE Sweden|NO Norway|FI Finland|IS Iceland|CZ Czechia|HU Hungary|PL Poland|GR Greece|TR Turkey|HR Croatia|ME Montenegro|SI Slovenia|' +
+        'MT Malta|CY Cyprus|RO Romania|BG Bulgaria|RS Serbia|AL Albania|EE Estonia|LV Latvia|LT Lithuania|UA Ukraine|CA Canada|MX Mexico|CU Cuba|JM Jamaica|' +
+        'BS Bahamas|DO Dominican Republic|PR Puerto Rico|AW Aruba|BB Barbados|TC Turks and Caicos|KY Cayman Islands|TT Trinidad and Tobago|CR Costa Rica|PA Panama|' +
+        'BZ Belize|GT Guatemala|CO Colombia|PE Peru|EC Ecuador|CL Chile|AR Argentina|BR Brazil|UY Uruguay|NG Nigeria|GH Ghana|SN Senegal|CI Côte d\'Ivoire|' +
+        'TG Togo|BJ Benin|CM Cameroon|KE Kenya|TZ Tanzania|UG Uganda|RW Rwanda|ET Ethiopia|ZA South Africa|NA Namibia|BW Botswana|ZW Zimbabwe|ZM Zambia|' +
+        'MZ Mozambique|MU Mauritius|SC Seychelles|MG Madagascar|EG Egypt|MA Morocco|TN Tunisia|AO Angola|AE United Arab Emirates|QA Qatar|SA Saudi Arabia|' +
+        'IL Israel|JO Jordan|OM Oman|BH Bahrain|KW Kuwait|LB Lebanon|JP Japan|KR South Korea|CN China|HK Hong Kong|TW Taiwan|SG Singapore|TH Thailand|' +
+        'VN Vietnam|KH Cambodia|LA Laos|MY Malaysia|ID Indonesia|PH Philippines|IN India|LK Sri Lanka|MV Maldives|NP Nepal|AU Australia|NZ New Zealand|' +
+        'FJ Fiji|PF French Polynesia').split('|').forEach(p => { COUNTRY_NAME[p.slice(0, 2)] = p.slice(3); });
+    const COUNTRY_KEY = {};
+    Object.keys(COUNTRY_NAME).forEach(cc => { COUNTRY_KEY[placeKey(COUNTRY_NAME[cc])] = cc; });
+    ('usa US|united states of america US|america US|uk GB|england GB|scotland GB|wales GB|northern ireland GB|great britain GB|britain GB|' +
+        'uae AE|emirates AE|korea KR|czech republic CZ|holland NL|turks & caicos TC|turks and caicos islands TC|ivory coast CI|cote divoire CI|' +
+        'dominican rep DO|tahiti PF').split('|').forEach(p => { const i = p.lastIndexOf(' '); COUNTRY_KEY[p.slice(0, i)] = p.slice(i + 1); });
+    const US_STATE = {};
+    ('AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC Washington, D.C.|FL Florida|GA Georgia|HI Hawaii|' +
+        'ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|' +
+        'MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|' +
+        'ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|' +
+        'VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming').split('|').forEach(p => { US_STATE[p.slice(0, 2)] = p.slice(3); });
+    const STATE_KEY = {};
+    Object.keys(US_STATE).forEach(s => { STATE_KEY[placeKey(US_STATE[s])] = s; });
+    // Cities people often type without a country or state.
+    const KNOWN_CITY = {};
+    ('seattle US WA|portland US OR|san francisco US CA|oakland US CA|san jose US CA|los angeles US CA|san diego US CA|las vegas US NV|phoenix US AZ|' +
+        'denver US CO|salt lake city US UT|dallas US TX|austin US TX|houston US TX|katy US TX|san antonio US TX|new orleans US LA|chicago US IL|detroit US MI|' +
+        'minneapolis US MN|atlanta US GA|miami US FL|fort lauderdale US FL|orlando US FL|tampa US FL|charlotte US NC|nashville US TN|raleigh US NC|' +
+        'washington dc US DC|new york US NY|new york city US NY|nyc US NY|manhattan US NY|brooklyn US NY|newark US NJ|boston US MA|philadelphia US PA|' +
+        'harrisburg US PA|baltimore US MD|pittsburgh US PA|honolulu US HI|maui US HI|anchorage US AK|toronto CA|montreal CA|calgary CA|edmonton CA|' +
+        'mexico city MX|cancun MX|tulum MX|cabo MX|cabo san lucas MX|los cabos MX|todos santos MX|puerto vallarta MX|guadalajara MX|san juan PR|havana CU|' +
+        'nassau BS|montego bay JM|kingston JM|negril JM|punta cana DO|providenciales TC|bogota CO|medellin CO|cartagena CO|lima PE|cusco PE|quito EC|' +
+        'santiago CL|buenos aires AR|rio de janeiro BR|sao paulo BR|london GB|edinburgh GB|manchester GB|belfast GB|paris FR|nice FR|marseille FR|lyon FR|' +
+        'rome IT|milan IT|florence IT|venice IT|naples IT|amsterdam NL|brussels BE|berlin DE|munich DE|frankfurt DE|hamburg DE|vienna AT|zurich CH|' +
+        'geneva CH|madrid ES|barcelona ES|seville ES|sevilla ES|malaga ES|ibiza ES|mallorca ES|lisbon PT|porto PT|dublin IE|copenhagen DK|stockholm SE|' +
+        'oslo NO|helsinki FI|reykjavik IS|prague CZ|budapest HU|warsaw PL|krakow PL|athens GR|santorini GR|mykonos GR|istanbul TR|cappadocia TR|' +
+        'split HR|dubrovnik HR|zagreb HR|lagos NG|abuja NG|port harcourt NG|uyo NG|ibadan NG|accra GH|dakar SN|abidjan CI|nairobi KE|mombasa KE|' +
+        'addis ababa ET|johannesburg ZA|cape town ZA|durban ZA|cairo EG|marrakech MA|marrakesh MA|casablanca MA|tunis TN|kigali RW|dar es salaam TZ|' +
+        'zanzibar TZ|dubai AE|abu dhabi AE|doha QA|riyadh SA|jeddah SA|tel aviv IL|amman JO|muscat OM|tokyo JP|osaka JP|kyoto JP|seoul KR|beijing CN|' +
+        'shanghai CN|hong kong HK|taipei TW|singapore SG|bangkok TH|phuket TH|chiang mai TH|bali ID|jakarta ID|kuala lumpur MY|manila PH|hanoi VN|' +
+        'ho chi minh city VN|saigon VN|ha long VN|delhi IN|new delhi IN|mumbai IN|goa IN|colombo LK|male MV|kathmandu NP|sydney AU|melbourne AU|' +
+        'auckland NZ|queenstown NZ').split('|').forEach(p => {
+        const m = /^(.*?) ([A-Z]{2})(?: ([A-Z]{2}))?$/.exec(p);
+        KNOWN_CITY[m[1]] = { cc: m[2], st: m[3] || '' };
+    });
+
+    // "Dakar, Senegal" → {city:'Dakar', country:'SN'}; "Seattle, WA" → US/WA; "Montenegro (via DBV)" → country only.
+    function placeOf(name) {
+        const raw = str(name).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!raw) return null;
+        const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+        const first = parts[0];
+        const last = parts.length > 1 ? parts[parts.length - 1] : '';
+        let cc = '', st = '';
+        if (last) {
+            const up = last.toUpperCase().replace(/\./g, '');
+            const lk = placeKey(last);
+            if (US_STATE[up]) { cc = 'US'; st = up; }
+            else if (STATE_KEY[lk]) { cc = 'US'; st = STATE_KEY[lk]; }
+            else if (/^[A-Z]{2}$/.test(up) && COUNTRY_NAME[up]) cc = up;
+            else if (COUNTRY_KEY[lk]) cc = COUNTRY_KEY[lk];
+        }
+        const fk = placeKey(first);
+        if (!last && COUNTRY_KEY[fk]) return { city: '', cityKey: '', country: COUNTRY_KEY[fk], state: '' };
+        if (!last && STATE_KEY[fk] && !KNOWN_CITY[fk]) return { city: '', cityKey: '', country: 'US', state: STATE_KEY[fk] };
+        const known = KNOWN_CITY[fk];
+        if (!cc && known) { cc = known.cc; st = known.st; }
+        if (cc === 'US' && !st && known && known.cc === 'US') st = known.st;
+        return { city: first, cityKey: fk, country: cc, state: st };
+    }
+    const countryName = cc => COUNTRY_NAME[cc] || cc;
+    const stateName = s => US_STATE[s] || s;
+
+    function tripMoments(t) {
+        return str(t.highlights).split(/\r?\n/).map(s => s.replace(/^[\s•*·-]+/, '').trim()).filter(Boolean);
+    }
+
+    // Places, firsts and standout trips for one budget year. Only your own trips (not ones for
+    // someone else, not the wishlist). Places on trips that haven't started yet are marked upcoming.
+    function yearHighlights(st, year, today) {
+        today = today || todayStr();
+        const own = t => t.status !== 'wishlist' && !t.forWho;
+        const homes = {};
+        st.trips.forEach(t => { const k = placeKey(t.startLocation); if (k) homes[k] = (homes[k] || 0) + 1; });
+        const home = Object.keys(homes).sort((a, b) => homes[b] - homes[a])[0] || '';
+        const done = t => t.status === 'completed' || (!!t.startDate && t.startDate <= today);
+        function collect(trips) {
+            const maps = { countries: new Map(), states: new Map(), cities: new Map() };
+            const add = (map, key, name, t) => {
+                const e = map.get(key) || { key, name, trips: [], upcoming: true };
+                if (!e.trips.includes(t.id)) e.trips.push(t.id);
+                if (done(t)) e.upcoming = false;
+                map.set(key, e);
+            };
+            trips.forEach(t => t.legs.forEach(l => {
+                const p = placeOf(l.destination);
+                if (!p) return;
+                if (p.cityKey && p.cityKey === home) return;
+                if (p.country && p.country !== 'US') add(maps.countries, p.country, countryName(p.country), t);
+                if (p.country === 'US' && p.state) add(maps.states, p.state, stateName(p.state), t);
+                if (p.city) add(maps.cities, p.cityKey + '|' + (p.country || '?'), p.city, t);
+            }));
+            return maps;
+        }
+        const trips = st.trips.filter(t => t.year === year && own(t));
+        const now = collect(trips);
+        const before = collect(st.trips.filter(t => t.year < year && own(t)));
+        const list = m => [...m.values()].sort((a, b) => (a.upcoming - b.upcoming) || a.name.localeCompare(b.name));
+        const firsts = k => list(now[k]).filter(e => !before[k].has(e.key));
+        const counted = trips.filter(t => t.counts);
+        const withNights = trips.map(t => ({ t, n: tripNights(t) || 0, oop: tripOOP(t) }));
+        const longest = withNights.filter(x => x.n > 0).sort((a, b) => b.n - a.n)[0] || null;
+        const biggest = withNights.filter(x => x.t.counts && x.oop > 0).sort((a, b) => b.oop - a.oop)[0] || null;
+        const value = withNights.filter(x => x.t.counts && x.n >= 2 && x.oop > 0).map(x => Object.assign(x, { perNight: x.oop / x.n })).sort((a, b) => a.perNight - b.perNight)[0] || null;
+        const acts = counted.map(t => ({ t, v: tripCategoryTotals(t).activities })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+        const others = {};
+        st.trips.filter(t => t.year === year && t.status !== 'wishlist' && t.forWho).forEach(t => {
+            const k = t.forWho.trim();
+            const e = others[k] || (others[k] = { who: k, trips: 0, cost: 0 });
+            e.trips++;
+            e.cost = round2(e.cost + tripOOP(t));
+        });
+        const moments = [];
+        trips.forEach(t => tripMoments(t).forEach(text => moments.push({ trip: t, text })));
+        moments.sort((a, b) => (a.trip.startDate || '9999').localeCompare(b.trip.startDate || '9999'));
+        return {
+            year, home,
+            trips: trips.length,
+            nights: withNights.reduce((a, x) => a + x.n, 0),
+            countries: list(now.countries), states: list(now.states), cities: list(now.cities),
+            firsts: { countries: firsts('countries'), states: firsts('states'), cities: firsts('cities') },
+            hasEarlier: st.trips.some(t => t.year < year && own(t)),
+            longest: longest && { trip: longest.t, nights: longest.n },
+            biggest: biggest && { trip: biggest.t, cost: round2(biggest.oop) },
+            bestValue: value && { trip: value.t, perNight: round2(value.perNight), nights: value.n },
+            activities: { total: round2(acts.reduce((a, x) => a + x.v, 0)), top: acts[0] ? { trip: acts[0].t, cost: round2(acts[0].v) } : null, trips: acts.length },
+            forOthers: Object.values(others).sort((a, b) => b.cost - a.cost),
+            moments
+        };
     }
 
     function duplicateTrip(src) {
@@ -1727,13 +1951,14 @@
     root.TBPEngine = {
         SCHEMA, CATEGORIES, STATUSES, STATUS_KEYS, COUNTED, MONTHS,
         round, round2, num, uid, hash, ccyCode, isDate, yearOfDate, toYear,
-        normalizeExpr, evalExpr,
+        normalizeExpr, evalExpr, exprTerms,
         emptyCells, normCells, normLeg, normTask, normPayback, normTrip, normState, freshState, isLegacy, fromLegacy, migrate,
         hasContent, pickNewest, mergeStates, syncMerge, canonical,
         cellsTotal, legTotal, tripGross, tripOffsets, tripOOP, tripCategoryTotals, tripReceived, tripOwed,
         toHome, toLocal, reconvertLeg,
         parseDay, daysBetween, todayStr, addDays, tripNights, fmtDay, fmtRange,
         yearSummary, yearsWithData, upcomingTasks, tripTimeline, sortTrips, matchesSearch, routeOf, placeCode, tripCodes, cityOf,
+        placeOf, countryName, stateName, tripMoments, yearHighlights,
         syncTripDatesFromLegs, duplicateTrip,
         embedJson, injectData, extractData
     };
@@ -2302,12 +2527,16 @@
             case 'ov-dek': return overviewDek(s);
             case 'ov-ruler': return ruler(s);
             case 'ov-stats': return overviewStats(s);
-            case 'ov-dep-title': return departures(s).title;
+            case 'ov-dep-title': return 'Your ' + currentYear + ' in travel';
+            case 'ov-year': return yearInTravel();
+            case 'ov-next-head': return departures(s).list.length ? h`<div class="sub-head"><span class="kicker">${departures(s).title}</span></div>` : '';
             case 'ov-departures': return departuresHtml(s);
+            case 'ov-due-title': return currentYear === new Date().getFullYear() ? 'Due soon' : 'Due in ' + currentYear;
             case 'ov-due': return dueList(6);
             case 'ov-attn': return attention();
             case 'trips-kicker': return currentYear + ' · ' + plural(s.trips.length, 'trip') + ' · ' + money(s.projected) + ' out of pocket';
             case 'chip-n': return String(p[1] === 'all' ? s.trips.length : s.counts[p[1]] || 0);
+            case 'pay-kicker': return 'Deposits, balances & to-dos · ' + currentYear + ' trips';
             case 'payments': return paymentsView();
             case 'ins-kicker': return 'The ' + currentYear + ' edition · in numbers';
             case 'ins-dek': return insightsDek(s);
@@ -2367,7 +2596,7 @@
     }
     function overviewDekMain(s) {
         const td = today();
-        const tl = E.tripTimeline(state, td);
+        const tl = E.tripTimeline({ trips: yearTrips() }, td);
         let tail = '';
         if (tl.current.length) {
             const c = E.tripCodes(tl.current[0]);
@@ -2422,23 +2651,58 @@
         return tiles.map(([k, v, sub, hot]) => h`<div class="stat"><div class="kicker">${k}</div><div class="v${hot && s.byStatus.booked > 0 ? ' hot' : ''}">${v}</div><div class="s">${sub}</div></div>`);
     }
 
+    // Everything on the Overview and Payments pages is about the selected budget year.
+    const yearTrips = () => state.trips.filter(t => t.year === currentYear);
     function departures(s) {
         const td = today();
-        const thisYear = new Date().getFullYear();
-        // For the current or a future year, show what's actually coming up next (any budget year).
-        if (currentYear >= thisYear) {
-            const ahead = E.sortTrips(state.trips.filter(t => t.status !== 'wishlist' && (t.year === currentYear || (t.startDate && t.year > currentYear)) && (!t.startDate || (t.endDate || t.startDate) >= td)), 'date');
-            if (ahead.length) return { title: 'Departures', list: ahead.slice(0, 3) };
-        }
-        const live = s.trips.filter(t => t.status !== 'wishlist');
-        return { title: currentYear < thisYear ? 'The year in trips' : 'Recent trips', list: E.sortTrips(live, 'date-desc').slice(0, 3) };
+        // What's still ahead (or under way) in this budget year; past years have nothing coming up.
+        const ahead = E.sortTrips(yearTrips().filter(t => t.status !== 'wishlist' && t.startDate && (t.endDate || t.startDate) >= td), 'date');
+        const now = ahead.filter(t => t.startDate <= td);
+        return { title: now.length ? 'Under way & coming up' : 'Coming up', list: ahead.slice(0, 3) };
     }
     function departuresHtml(s) {
         const d = departures(s);
         if (!d.list.length) {
+            if (s.trips.some(t => t.status !== 'wishlist')) return '';
             return h`<div class="empty"><div class="kicker">${currentYear}</div><h3>Nowhere booked yet.</h3><p>Add a trip to start planning. Wishlist trips are welcome too; they won't count against your budget.</p><div class="btns"><button type="button" class="btn btn-ink" data-action="new-trip">${icon('plus')}New trip</button></div></div>`;
         }
         return d.list.map(passHtml);
+    }
+
+    // ---------- your year in travel ----------
+    function placeChips(list, max) {
+        const shown = list.slice(0, max || 40);
+        const more = list.length - shown.length;
+        return h`<div class="yr-chips">${shown.map(e => h`<span class="yr-chip${e.upcoming ? ' up' : ''}" title="${e.upcoming ? 'Coming up' : ''}">${e.name}</span>`)}${more > 0 ? h`<span class="yr-chip more">+${more} more</span>` : ''}</div>`;
+    }
+    function yearInTravel() {
+        const y = E.yearHighlights(state, currentYear, today());
+        if (!y.trips && !y.forOthers.length) return '';
+        const anyUp = [...y.countries, ...y.states, ...y.cities].some(e => e.upcoming);
+        const firstNames = [...new Set([...y.firsts.countries.map(e => e.name), ...y.firsts.states.map(e => e.name), ...y.firsts.cities.map(e => e.name)])];
+        const tile = (k, v, sub, list) => h`<div class="yr-tile"><div class="kicker">${k}</div><div class="v">${v}</div>${sub ? h`<div class="s">${sub}</div>` : ''}${list || ''}</div>`;
+        const tiles = [
+            tile(y.countries.length === 1 ? 'Country abroad' : 'Countries abroad', String(y.countries.length), y.countries.length ? '' : 'none this year', y.countries.length ? placeChips(y.countries) : ''),
+            tile(y.states.length === 1 ? 'US state' : 'US states', String(y.states.length), y.states.length ? '' : 'none this year', y.states.length ? placeChips(y.states) : ''),
+            tile(y.cities.length === 1 ? 'City' : 'Cities', String(y.cities.length), y.cities.length ? '' : 'add stops to your trips', y.cities.length ? placeChips(y.cities, 24) : ''),
+            tile('Firsts', String(firstNames.length), y.hasEarlier ? 'not in your planner before ' + currentYear : 'your first year in the planner', firstNames.length && y.hasEarlier ? h`<div class="yr-chips">${firstNames.map(n => h`<span class="yr-chip first">${n}</span>`)}</div>` : '')
+        ];
+        const facts = [];
+        if (y.longest) facts.push(h`<li><span class="k">Longest trip</span><span><a href="${tripHash(y.longest.trip.id)}">${y.longest.trip.name}</a> · ${plural(y.longest.nights, 'night')}</span></li>`);
+        if (y.biggest) facts.push(h`<li><span class="k">Biggest spend</span><span><a href="${tripHash(y.biggest.trip.id)}">${y.biggest.trip.name}</a> · ${money(y.biggest.cost)}</span></li>`);
+        if (y.bestValue && (!y.biggest || y.bestValue.trip.id !== y.biggest.trip.id)) facts.push(h`<li><span class="k">Best value</span><span><a href="${tripHash(y.bestValue.trip.id)}">${y.bestValue.trip.name}</a> · ${money(y.bestValue.perNight)} a night</span></li>`);
+        if (y.activities.total > 0) facts.push(h`<li><span class="k">Activities</span><span>${money(y.activities.total)} across ${plural(y.activities.trips, 'trip')}${y.activities.top ? h` · most on <a href="${tripHash(y.activities.top.trip.id)}">${y.activities.top.trip.name}</a>` : ''}</span></li>`);
+        y.forOthers.forEach(o => facts.push(h`<li><span class="k">For ${o.who}</span><span>${plural(o.trips, 'trip')} · ${money(o.cost)}</span></li>`));
+        const moments = y.moments.length
+            ? h`<ul class="yr-moments">${y.moments.slice(0, 12).map(m => h`<li><span class="txt">${m.text}</span><a href="${tripHash(m.trip.id)}">${m.trip.name}</a></li>`)}</ul>${y.moments.length > 12 ? h`<p class="empty-note" style="padding-top:4px">+${y.moments.length - 12} more on your trips</p>` : ''}`
+            : h`<p class="yr-hint">Add <b>Highlights</b> on a trip's page (a concert, a first, a favourite meal) and they'll collect here.</p>`;
+        return h`<div class="yr">
+                <div class="yr-tiles">${tiles}</div>
+                ${anyUp ? h`<p class="yr-legend"><span class="yr-chip up">Lighter</span> places are on trips that haven't started yet.</p>` : ''}
+                ${facts.length ? h`<ul class="yr-facts">${facts}</ul>` : ''}
+                <div class="sub-head"><span class="kicker">Moments</span></div>
+                ${moments}
+            </div>`;
     }
 
     function dueRow(trip, task, days) {
@@ -2448,21 +2712,23 @@
             <span class="when ${d.cls}">${d.text}</span></div>`;
     }
     function dueList(limit) {
-        const items = E.upcomingTasks(state, today(), 60).slice(0, limit);
-        if (!items.length) return h`<p class="empty-note">Nothing due in the next 60 days. Add deposits and deadlines on a trip's page.</p>`;
+        const thisYear = currentYear === new Date().getFullYear();
+        // This year: what's due in the next 60 days. Other years: every open payment for that year's trips.
+        const items = E.upcomingTasks({ trips: yearTrips() }, today(), thisYear ? 60 : 36500).slice(0, limit);
+        if (!items.length) return h`<p class="empty-note">${thisYear ? 'Nothing due in the next 60 days for ' + currentYear + ' trips.' : 'No open payments for ' + currentYear + ' trips.'} Add deposits and deadlines on a trip's page.</p>`;
         return h`<div class="due-list">${items.map(x => dueRow(x.trip, x.task, x.days))}</div>`;
     }
-    function owedItems() {
+    function owedItems(year) {
         const out = [];
         state.trips.forEach(t => (t.paybacks || []).forEach(pb => {
             const left = E.round2(pb.amount - pb.received);
-            if (left > 0 && t.status !== 'wishlist') out.push({ t, pb, left });
+            if (left > 0 && t.status !== 'wishlist' && (year == null || t.year === year)) out.push({ t, pb, left });
         }));
         return out.sort((a, b) => b.left - a.left);
     }
     function attention() {
-        const owed = owedItems().slice(0, 3).map(({ t, pb, left }) => h`<div class="attn"><span><b>${pb.from || 'Someone'}</b> owes you ${money(left, { cents: true })} for <a href="${tripHash(t.id)}">${t.name}</a>.</span><button type="button" class="btn btn-sm" data-action="payback-received" data-trip="${t.id}" data-id="${pb.id}">${icon('check')}Received</button></div>`);
-        const done = E.tripTimeline(state, today()).toComplete.slice(0, 2).map(t => h`<div class="attn"><span><b>${t.name}</b> ended ${E.fmtDay(t.endDate)}. Mark it completed?</span><button type="button" class="btn btn-sm" data-action="complete-trip" data-id="${t.id}">${icon('check')}Done</button></div>`);
+        const owed = owedItems(currentYear).slice(0, 3).map(({ t, pb, left }) => h`<div class="attn"><span><b>${pb.from || 'Someone'}</b> owes you ${money(left, { cents: true })} for <a href="${tripHash(t.id)}">${t.name}</a>.</span><button type="button" class="btn btn-sm" data-action="payback-received" data-trip="${t.id}" data-id="${pb.id}">${icon('check')}Received</button></div>`);
+        const done = E.tripTimeline({ trips: yearTrips() }, today()).toComplete.slice(0, 2).map(t => h`<div class="attn"><span><b>${t.name}</b> ended ${E.fmtDay(t.endDate)}. Mark it completed?</span><button type="button" class="btn btn-sm" data-action="complete-trip" data-id="${t.id}">${icon('check')}Done</button></div>`);
         return owed.concat(done);
     }
 
@@ -2521,10 +2787,18 @@
     function paymentsView() {
         const td = today();
         const all = [];
-        state.trips.forEach(t => t.tasks.forEach(k => all.push({ t, k, days: k.due ? E.daysBetween(td, k.due) : null })));
-        const owed = owedItems();
+        yearTrips().forEach(t => t.tasks.forEach(k => all.push({ t, k, days: k.due ? E.daysBetween(td, k.due) : null })));
+        const owed = owedItems(currentYear);
+        // Open items on other years' trips, so nothing is forgotten while you look at one year.
+        const elsewhere = {};
+        state.trips.filter(t => t.year !== currentYear && t.status !== 'wishlist').forEach(t => {
+            const n = t.tasks.filter(k => !k.done).length + (t.paybacks || []).filter(pb => pb.amount - pb.received > 0).length;
+            if (n) elsewhere[t.year] = (elsewhere[t.year] || 0) + n;
+        });
+        const otherYears = Object.keys(elsewhere).map(Number).sort((a, b) => a - b);
+        const otherNote = otherYears.length ? h`<p class="pay-other">Other years: ${otherYears.map((y, i) => h`${i ? ' · ' : ''}<button type="button" class="link" data-action="goto-year" data-year="${y}">${y}</button> ${plural(elsewhere[y], 'open item')}`)}</p>` : '';
         if (!all.length && !owed.length) {
-            return h`<div class="empty" style="margin-top:28px"><div class="kicker">Nothing yet</div><h3>No payments or to-dos.</h3><p>Open a trip and add deposits, balances and deadlines under <b>Payments &amp; to-dos</b>, or people paying you back under <b>Paybacks</b>. They'll all show up here.</p><div class="btns"><a class="btn btn-ink" href="#/trips">Go to trips</a></div></div>`;
+            return h`<div class="empty" style="margin-top:28px"><div class="kicker">${currentYear}</div><h3>No payments or to-dos for ${currentYear} trips.</h3><p>Open a trip and add deposits, balances and deadlines under <b>Payments &amp; to-dos</b>, or people paying you back under <b>Paybacks</b>. They'll show up here under the year the trip counts toward.</p><div class="btns"><a class="btn btn-ink" href="#/trips">Go to trips</a></div></div>${otherNote}`;
         }
         const byDue = (a, b) => (a.k.due || '9999').localeCompare(b.k.due || '9999');
         const open = all.filter(x => !x.k.done).sort(byDue);
@@ -2558,7 +2832,8 @@
                 <div class="stat"><div class="kicker">Open items</div><div class="v">${open.length}</div><div class="s">${all.length - open.length} done</div></div>
             </div>
             ${owed.length ? h`<div class="pay-group"><h3><span class="kicker">Owed to you · ${owed.length}</span><span class="tot">${money(owedTotal, { cents: true })}</span></h3>${owed.map(owedRow)}</div>` : ''}
-            ${groups.map(([label, list]) => h`<div class="pay-group"><h3><span class="kicker">${label} · ${list.length}</span>${sum(list) ? h`<span class="tot">${money(sum(list), { cents: true })}</span>` : ''}</h3>${list.map(row)}</div>`)}`;
+            ${groups.map(([label, list]) => h`<div class="pay-group"><h3><span class="kicker">${label} · ${list.length}</span>${sum(list) ? h`<span class="tot">${money(sum(list), { cents: true })}</span>` : ''}</h3>${list.map(row)}</div>`)}
+            ${otherNote}`;
     }
 
     // ---------- insights page ----------
@@ -2664,7 +2939,9 @@
     function cellFormula(t, l, cat) {
         const cells = l ? l.expenses : t.sharedExpenses;
         const c = cells && cells[cat];
-        return c && c.expr ? h`<span class="exp-f" title="Formula: ${c.expr}">ƒ</span>` : '';
+        if (!c || !c.expr) return '';
+        const n = E.exprTerms(c.expr).length;
+        return h`<span class="exp-f" title="${n > 1 ? n + ' amounts add up to this. Click the amount to see them.' : 'Formula: ' + c.expr}">ƒ${n > 1 ? h`<small>${n}</small>` : ''}</span>`;
     }
     function cellSub(t, l, cat) {
         const cells = l ? l.expenses : t.sharedExpenses;
@@ -2681,6 +2958,40 @@
         if (!k.due) return '';
         const d = dueLabel(E.daysBetween(today(), k.due));
         return h`<span class="when ${d.cls}">${d.text}</span>`;
+    }
+
+    // ---------- the amounts behind a sum ----------
+    // While you're in an amount typed as a sum ("44.30 + 9.12 + 24.11"), a list of each figure opens under it.
+    let bd = null;
+    function showBreakdown(input, r) {
+        hideBreakdown();
+        const row = input.closest('.lrow');
+        if (!row) return;
+        const panel = document.createElement('div');
+        panel.className = 'bd';
+        panel.setAttribute('role', 'note');
+        // Keep focus in the amount while scrolling or selecting inside the list.
+        panel.addEventListener('mousedown', ev => ev.preventDefault());
+        panel.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); });
+        row.appendChild(panel);
+        bd = { input, panel, currency: localMode(r.leg) ? r.leg.currency : home(), label: (CATEGORIES.find(c => c.key === r.cat) || {}).label || 'Amount' };
+        updateBreakdown();
+    }
+    function updateBreakdown() {
+        if (!bd) return;
+        const terms = E.exprTerms(bd.input.value);
+        if (terms.length < 2) { bd.panel.hidden = true; return; }
+        bd.panel.hidden = false;
+        const fmt = v => (v < 0 ? '−' : '') + money(Math.abs(v), { cents: true, currency: bd.currency });
+        const total = E.round2(terms.reduce((a, x) => a + (x.ok ? x.value : 0), 0));
+        const bad = terms.some(x => !x.ok);
+        bd.panel.innerHTML = toHtml(h`<div class="bd-head"><span class="kicker">${bd.label} · ${plural(terms.length, 'amount')}</span><span class="bd-total">${fmt(total)}</span></div>
+            <ol class="bd-list">${terms.map(x => h`<li class="${x.ok ? (x.value < 0 ? 'neg' : '') : 'bad'}"><span class="v">${x.ok ? fmt(x.value) : x.text}</span>${x.ok && /[*/xX×÷()]/.test(x.text) ? h`<span class="f">${x.text}</span>` : ''}</li>`)}</ol>
+            ${bad ? h`<div class="bd-note">Some items aren't numbers yet.</div>` : ''}`);
+    }
+    function hideBreakdown() {
+        if (bd && bd.panel) bd.panel.remove();
+        bd = null;
     }
 
     // ---------- templates ----------
@@ -2737,6 +3048,10 @@
                     <p class="sec-dek">Money coming back to you: your mother repaying her ticket, friends' share of the villa, a work reimbursement. What's paid back comes off this trip's cost.</p>
                     <div class="paybacks">${t.paybacks.map(pb => paybackRow(t, pb))}</div>
                     <button type="button" class="btn-dashed" data-action="add-payback" data-id="${id}">${icon('plus')}Add someone who's paying you back</button>
+
+                    <div class="sec-head"><h2>Highlights</h2><span class="aside"><span class="kicker">Shows on the Overview</span></span></div>
+                    <p class="sec-dek">The moments worth remembering, one per line: a concert, a first, a favourite meal, a day trip.</p>
+                    <textarea data-bind="trip:${id}:highlights" rows="3" placeholder="Asake concert at Accor Arena&#10;First time on Gorée Island" aria-label="Trip highlights"></textarea>
 
                     <div class="sec-head"><h2>Notes</h2></div>
                     <textarea data-bind="trip:${id}:notes" rows="4" placeholder="Confirmation numbers, points used, upgrade details…" aria-label="Trip notes"></textarea>
@@ -4230,6 +4545,7 @@
         document.addEventListener('input', e => {
             const el = e.target;
             if (el.matches('[data-bind]')) applyInput(el, false);
+            if (bd && bd.input === el) updateBreakdown();
         });
         document.addEventListener('change', e => {
             const el = e.target;
@@ -4244,6 +4560,7 @@
             el.value = editValue(r);
             el._selectOnUp = true;
             el.select();
+            if (r.kind === 'cell') showBreakdown(el, r);
         });
         document.addEventListener('mouseup', e => {
             const el = e.target;
@@ -4253,6 +4570,7 @@
             const el = e.target;
             if (!el.matches || !el.matches('input.num[data-bind]')) return;
             el._selectOnUp = false;
+            hideBreakdown();
             applyInput(el, true);
             const r = resolve(el.dataset.bind);
             if (r) el.value = displayValue(r);
