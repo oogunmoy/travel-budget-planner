@@ -6,6 +6,8 @@ The design is editorial: magazine type on paper and ink, one bold orange accent,
 
 **Live version:** [oogunmoy.github.io/travel-budget-planner](https://oogunmoy.github.io/travel-budget-planner/)
 
+**Demo with sample trips:** [oogunmoy.github.io/travel-budget-planner/?demo](https://oogunmoy.github.io/travel-budget-planner/?demo). It's made-up data for showing the planner to others. The demo doesn't read or change the trips saved in your browser, OneDrive sync is off, and nothing you change in it is saved (reload to start over). Dates follow today's date, so there's always a trip coming up and a payment due.
+
 ## Features
 
 - **Four sections.** **Overview** (what's left, your year in travel, what's coming up and what's due), **Trips** (every trip as a boarding pass), **Payments** (deposits, deadlines and paybacks) and **Insights** (category breakdown, month by month, year over year). Each trip also has its own page. Overview and Payments show the year you pick at the top.

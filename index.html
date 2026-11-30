@@ -1975,6 +1975,9 @@
     const SOURCE_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace(/^<html([^>]*?)\sdata-theme="[^"]*"/, '<html$1');
     const IS_HTTP = /^https?:$/.test(location.protocol);
     const IS_FILE = location.protocol === 'file:';
+    // "?demo" opens made-up sample trips for showing the planner to others. It never reads or writes
+    // the trips saved in this browser, and OneDrive sync is off, so your own data can't leak in or be changed.
+    const IS_DEMO = new URLSearchParams(location.search).has('demo');
     const sourcePromise = IS_HTTP
         ? fetch(location.href, { cache: 'no-store' }).then(r => (r.ok ? r.text() : null)).catch(() => null)
         : Promise.resolve(null);
@@ -2118,6 +2121,7 @@
     function writeLocal() {
         clearTimeout(saveTimer);
         saveTimer = 0;
+        if (IS_DEMO) return;
         try {
             // writtenAt tells other open tabs which copy is newest (a sync pull doesn't change updatedAt).
             state.writtenAt = Date.now();
@@ -3270,7 +3274,10 @@
         if (!pill) return;
         const dirty = isDirty();
         let label, title, cls = '';
-        if (IS_FILE) {
+        if (IS_DEMO) {
+            label = 'Sample trips';
+            title = 'A demo with made-up trips. Changes aren\'t saved; reload to start over.';
+        } else if (IS_FILE) {
             label = dirty ? 'Unsaved changes' : state.savedToFileAt ? 'Saved to file' : 'Saved';
             title = dirty ? 'Your changes are kept in this browser. Click to save them into the file (Ctrl+S).' : 'Everything is saved in this file.';
         } else {
@@ -3279,7 +3286,7 @@
             title = s ? s.title : 'Changes save automatically in this browser.';
             cls = s ? s.cls : '';
         }
-        pill.classList.toggle('dirty', IS_FILE ? dirty : cls === 'dirty');
+        pill.classList.toggle('dirty', !IS_DEMO && (IS_FILE ? dirty : cls === 'dirty'));
         pill.classList.toggle('busy', cls === 'busy');
         pill.title = title;
         pill.setAttribute('aria-label', label + '. ' + title);
@@ -3624,6 +3631,7 @@
         return /\.html?$/i.test(last) && last.toLowerCase() !== 'index.html' ? last : 'Travel Budget Planner.html';
     }
     async function saveFile() {
+        if (IS_DEMO) return toast('This is the demo with made-up trips, so nothing is saved.');
         const active = document.activeElement;
         if (active && active.matches && active.matches('input[data-bind], textarea[data-bind]')) active.blur();
         let src = await sourcePromise;
@@ -4002,8 +4010,11 @@
         '-',
         ['clear-year', 'trash', 'Clear this year…', null, 'danger']
     ];
+    // The demo leaves out anything that loads or saves real trips.
+    const DEMO_HIDDEN = new Set(['open-sync', 'save-file', 'open-file', 'import-excel', 'clear-year']);
     function buildMenu() {
-        $('#mainMenu').innerHTML = toHtml(MENU.map(m => (m === '-' ? raw('<hr>') : h`<button type="button" role="menuitem" class="${m[4] || ''}" data-action="${m[0]}">${icon(m[1])}<span>${m[2]}</span>${m[3] ? h`<kbd>${m[3]}</kbd>` : ''}</button>`)));
+        const items = IS_DEMO ? MENU.filter(m => m === '-' || !DEMO_HIDDEN.has(m[0])).concat(['-', ['demo-reset', 'refresh', 'Start the demo over']]) : MENU;
+        $('#mainMenu').innerHTML = toHtml(items.filter((m, i, a) => m !== '-' || (i > 0 && a[i - 1] !== '-')).map(m => (m === '-' ? raw('<hr>') : h`<button type="button" role="menuitem" class="${m[4] || ''}" data-action="${m[0]}">${icon(m[1])}<span>${m[2]}</span>${m[3] ? h`<kbd>${m[3]}</kbd>` : ''}</button>`)));
         $('#menuBtn').innerHTML = toHtml(icon('more'));
     }
     function setMenu(open, focusBtn) {
@@ -4119,7 +4130,7 @@
     const sync = { status: 'off', message: '', account: null, gen: 0, timer: 0, running: null, again: false, lastSyncAt: 0, tokenProvider: null };
     // Bumped whenever a sync pulls changes in, so stale Undo snapshots can't overwrite them.
     let syncEpoch = 0;
-    const syncAvailable = () => IS_HTTP && !!SYNC.clientId;
+    const syncAvailable = () => IS_HTTP && !IS_DEMO && !!SYNC.clientId;
     let pca = null, pcaPromise = null, msalPromise = null, redirectResult = null;
 
     function writeJSON(key, v) {
@@ -4518,6 +4529,8 @@
         'clear-filters': () => clearFilters(),
         'toggle-menu': () => setMenu($('#mainMenu').hidden),
         'save-file': () => saveFile(),
+        'demo-info': () => toast('This is a demo with made-up trips. Changes aren\'t saved; reload to start over.'),
+        'demo-reset': () => location.reload(),
         'open-sync': () => openSync(),
         'sync-backup': () => { $('#syncDialog').close(); downloadBackup(); },
         'sync-save': () => { $('#syncDialog').close(); saveFile(); },
@@ -4646,7 +4659,7 @@
         window.addEventListener('pagehide', () => { if (saveTimer) writeLocal(); });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) writeLocal(); });
         window.addEventListener('storage', e => {
-            if (e.key !== docKey || !e.newValue) return;
+            if (IS_DEMO || e.key !== docKey || !e.newValue) return;
             let other, rawOther;
             try { rawOther = JSON.parse(e.newValue); other = E.migrate(rawOther); } catch (err) { return; }
             if (other.docId !== state.docId && state.docId !== 'default') return;
@@ -4664,6 +4677,101 @@
         window.addEventListener('hashchange', applyRoute);
     }
 
+    // ---------- demo ----------
+    // Made-up trips for showing the planner off. Dates are set relative to today so there's always
+    // something finished, something coming up and something due, whenever the demo is opened.
+    function demoState() {
+        const td = today();
+        const Y = +td.slice(0, 4);
+        const d = (y, md) => y + '-' + md;
+        const plus = n => E.addDays(td, n);
+        const statusFor = (start, end, later) => ((end || start) < td ? 'completed' : start <= td ? 'booked' : later);
+        const c = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, /[+x/*-]/.test(String(v).replace(/^-/, '')) ? { actual: E.evalExpr(String(v)).value, expr: String(v) } : { actual: +v }]));
+        const leg = (destination, startDate, endDate, currency, exchangeRate, expenses, extra) => Object.assign({ destination, startDate, endDate, currency, exchangeRate, expenses: c(expenses || {}) }, extra || {});
+        const home = 'Seattle, WA';
+        const trip = o => {
+            const start = o.startDate, end = o.endDate || o.startDate;
+            const status = o.status || (start ? statusFor(start, end, o.later || 'booked') : 'planned');
+            return Object.assign({ startLocation: home, endLocation: home }, o, { status, sharedExpenses: c(o.shared || {}), tasks: (o.tasks || []).map(k => Object.assign({ done: status === 'completed' }, k)) });
+        };
+        const trips = [
+            // Last year
+            trip({ name: 'Lisbon & Porto Food Crawl', startDate: d(Y - 1, '03-14'), endDate: d(Y - 1, '03-22'),
+                shared: { flights: '1180', transfers: '62 + 58', travelPrep: '45' },
+                legs: [leg('Lisbon, Portugal', d(Y - 1, '03-14'), d(Y - 1, '03-18'), 'EUR', 0.92, { accommodation: '142 x 4', food: '38.50 + 22 + 61.20 + 17.80 + 44', transport: '12.40 + 8 + 24.60', activities: '35 + 18' }),
+                    leg('Porto, Portugal', d(Y - 1, '03-18'), d(Y - 1, '03-22'), 'EUR', 0.92, { accommodation: '128 x 4', food: '29 + 47.50 + 33 + 19.90 + 52', transport: '31.50 + 9', activities: '65' })],
+                highlights: 'Pastéis de nata at Manteigaria\nSunset at Miradouro da Senhora do Monte\nPort tasting in Vila Nova de Gaia' }),
+            trip({ name: 'Tulum Birthday Getaway', startDate: d(Y - 1, '05-16'), endDate: d(Y - 1, '05-20'),
+                shared: { flights: '520', transfers: '48 + 52' },
+                legs: [leg('Tulum, Mexico', d(Y - 1, '05-16'), d(Y - 1, '05-20'), 'MXN', 17.1, { accommodation: '265 x 4', food: '22 + 64 + 18 + 95 + 31', transport: '35 + 28', activities: '25 + 18 + 40' })],
+                highlights: 'Swimming in Cenote Calavera\nBirthday dinner by the beach' }),
+            trip({ name: 'Cape Town & the Winelands', startDate: d(Y - 1, '09-05'), endDate: d(Y - 1, '09-14'), pointsUsed: 600,
+                shared: { flights: '1640', transfers: '74 + 70', travelPrep: '62' },
+                legs: [leg('Cape Town, South Africa', d(Y - 1, '09-05'), d(Y - 1, '09-14'), 'ZAR', 18.2, { accommodation: '168 x 9', food: '22 + 41.50 + 18 + 63 + 27.40 + 35 + 58 + 72', transport: '14 + 9.50 + 22 + 16 + 120', activities: '48 + 32 + 95 + 45 + 38' })],
+                highlights: 'Sunrise hike up Lion\'s Head\nPenguins at Boulders Beach\nWine tasting in Stellenbosch' }),
+            trip({ name: 'NYC Long Weekend', startDate: d(Y - 1, '12-04'), endDate: d(Y - 1, '12-08'), credits: 200,
+                shared: { flights: '412', transfers: '58 + 64' },
+                legs: [leg('New York, NY', d(Y - 1, '12-04'), d(Y - 1, '12-08'), '', 0, { accommodation: '289 x 4', food: '18 + 74 + 32.50 + 96 + 21', transport: '2.90 x 8', activities: '189 + 30' })],
+                highlights: 'Hamilton on Broadway\nIce skating at Bryant Park' }),
+            trip({ name: 'Christmas in Lagos', startDate: d(Y - 1, '12-20'), endDate: d(Y, '01-02'),
+                shared: { flights: '1390', transfers: '62 + 66' },
+                legs: [leg('Lagos, Nigeria', d(Y - 1, '12-20'), d(Y, '01-02'), 'NGN', 1550, { food: '20 + 35 + 18 + 42 + 25', transport: '15 + 12 + 18 + 20 + 10', activities: '30', extras: '300' }, { notes: 'Stayed with family. Extras are Christmas gifts.' })],
+                highlights: 'Owambe on Boxing Day\nBeach day at Tarkwa Bay' }),
+            // This year
+            trip({ name: 'Mexico City & Oaxaca', startDate: d(Y, '02-12'), endDate: d(Y, '02-21'),
+                shared: { flights: '486', transfers: '55 + 61' },
+                legs: [leg('Mexico City, Mexico', d(Y, '02-12'), d(Y, '02-17'), 'MXN', 17.1, { accommodation: '118 x 5', food: '12 + 24 + 9.50 + 45 + 31 + 16', transport: '6 + 8.40 + 11 + 7', activities: '16 + 25 + 60' }),
+                    leg('Oaxaca, Mexico', d(Y, '02-17'), d(Y, '02-21'), 'MXN', 17.1, { flights: '89', accommodation: '96 x 4', food: '14 + 38 + 22 + 27', activities: '45 + 30' })],
+                highlights: 'Frida Kahlo\'s Casa Azul\nMezcal tasting in Oaxaca' }),
+            trip({ name: 'SXSW in Austin', startDate: d(Y, '03-13'), endDate: d(Y, '03-16'),
+                shared: { flights: '318', transfers: '44 + 47' },
+                legs: [leg('Austin, TX', d(Y, '03-13'), d(Y, '03-16'), '', 0, { accommodation: '214 x 3', food: '16 + 38 + 24 + 52', transport: '18 + 22', activities: '95' })],
+                highlights: 'Breakfast tacos on South Congress' }),
+            trip({ name: 'Cherry Blossoms in Tokyo & Kyoto', startDate: d(Y, '04-01'), endDate: d(Y, '04-12'), pointsUsed: 800,
+                shared: { flights: '1320', transfers: '68 + 72', travelPrep: '58' },
+                legs: [leg('Tokyo, Japan', d(Y, '04-01'), d(Y, '04-06'), 'JPY', 151, { accommodation: '182 x 5', food: '14 + 9 + 26 + 48 + 12.50 + 31', transport: '35 + 4.20 + 3.80 + 6', activities: '28 + 22' }),
+                    leg('Kyoto, Japan', d(Y, '04-06'), d(Y, '04-12'), 'JPY', 151, { transport: '92', accommodation: '164 x 6', food: '18 + 42 + 11 + 36 + 24', activities: '9 + 45 + 60' })],
+                highlights: 'Hanami picnic in Maruyama Park\nteamLab Planets\nFushimi Inari at dawn' }),
+            trip({ name: 'Flight Home for Mom', forWho: 'Mom', counts: false, startDate: d(Y, '06-03'), endLocation: 'Atlanta, GA', shared: { flights: '386' } }),
+            trip({ name: 'Lagos Wedding Weekend', startDate: d(Y, '07-09'), endDate: d(Y, '07-19'),
+                shared: { flights: '1480', transfers: '60 + 65', travelPrep: '160 + 45' },
+                legs: [leg('Lagos, Nigeria', d(Y, '07-09'), d(Y, '07-19'), 'NGN', 1550, { accommodation: '95 x 10', food: '15 + 22 + 30 + 18 + 26', transport: '12 + 9 + 14 + 11 + 20', activities: '40', extras: '120 + 85' })],
+                highlights: 'Aso ebi fitting with the bridesmaids\nDancing at the reception till 2am' }),
+            trip({ name: 'US Open in New York', startDate: d(Y, '08-29'), endDate: d(Y, '09-01'),
+                shared: { flights: '398', transfers: '56 + 61' },
+                legs: [leg('New York, NY', d(Y, '08-29'), d(Y, '09-01'), '', 0, { accommodation: '249 x 3', food: '14 + 48 + 26 + 67', transport: '2.90 x 6', activities: '180' })],
+                highlights: 'Night session at Arthur Ashe Stadium' }),
+            trip({ name: 'Marrakech Riad with Friends', startDate: d(Y, '10-09'), endDate: d(Y, '10-14'),
+                shared: { flights: '890', transfers: '52 + 49' },
+                legs: [leg('Marrakech, Morocco', d(Y, '10-09'), d(Y, '10-14'), 'MAD', 9.9, { accommodation: '2400', food: '24 + 18 + 41 + 33', activities: '35 + 60', extras: '48' }, { notes: 'Paid for the whole riad; friends are paying back their share.' })],
+                paybacks: [{ from: 'Tolu', amount: 600, received: 600 }, { from: 'Kemi', amount: 600, received: 0 }, { from: 'Dami', amount: 600, received: 300 }],
+                highlights: 'Dinner under the stars in the Agafay desert\nHammam afternoon' }),
+            trip({ name: 'Northern Lights in Iceland', startDate: plus(12), endDate: plus(17), budget: 2600,
+                shared: { flights: '742', transfers: '64' },
+                legs: [leg('Reykjavík, Iceland', plus(12), plus(17), 'ISK', 138, { accommodation: '176 x 5', food: '30 x 5', activities: '129 + 85' }, { code: 'KEF' })],
+                tasks: [{ text: 'Pay the Northern Lights tour balance', due: plus(3), amount: 129, done: false }, { text: 'Book a Blue Lagoon slot', due: plus(1), amount: 85, done: true }, { text: 'Buy thermal base layers', due: plus(8), done: false }] }),
+            // Next year
+            trip({ name: 'Bali & the Gilis', startDate: d(Y + 1, '03-02'), endDate: d(Y + 1, '03-14'), later: 'planned',
+                shared: { flights: '1450', transfers: '70' },
+                legs: [leg('Ubud, Indonesia', d(Y + 1, '03-02'), d(Y + 1, '03-07'), 'IDR', 15800, { accommodation: '85 x 5', food: '15 x 5', activities: '45 + 30' }, { code: 'DPS' }),
+                    leg('Gili Air, Indonesia', d(Y + 1, '03-07'), d(Y + 1, '03-14'), 'IDR', 15800, { accommodation: '110 x 7', transport: '38', activities: '60' }, { code: 'LOP' })],
+                tasks: [{ text: 'Villa deposit in Ubud', due: plus(20), amount: 250, done: false }, { text: 'Check visa-on-arrival rules', due: plus(45), done: false }] }),
+            trip({ name: 'Paris Fashion Week', startDate: d(Y + 1, '09-28'), endDate: d(Y + 1, '10-04'), later: 'planned',
+                shared: { flights: '980' },
+                legs: [leg('Paris, France', d(Y + 1, '09-28'), d(Y + 1, '10-04'), 'EUR', 0.92, { accommodation: '240 x 6', food: '60 x 6', activities: '150' })],
+                tasks: [{ text: 'Book a hotel in Le Marais', due: plus(120), done: false }] }),
+            trip({ name: 'Safari in the Serengeti', year: Y + 1, status: 'wishlist',
+                shared: { flights: '1900', accommodation: '3200' },
+                legs: [leg('Serengeti, Tanzania', '', '', 'TZS', 2600, {}, { code: 'JRO' })] })
+        ];
+        return {
+            schema: E.SCHEMA, docId: 'demo', updatedAt: Date.now(), savedToFileAt: 0,
+            settings: { homeCurrency: 'USD' },
+            years: { [Y - 1]: { budget: 22000, notes: '' }, [Y]: { budget: 24000, notes: 'Goal: two new countries and one trip with friends.' }, [Y + 1]: { budget: 22000, notes: '' } },
+            trips: trips.map((t, i) => Object.assign({ id: 'demo_trip_' + (i + 1), year: t.year || E.yearOfDate(t.startDate) }, t))
+        };
+    }
+
     // ---------- boot ----------
     function boot() {
         $$('[data-icon]').forEach(el => { el.innerHTML = toHtml(icon(el.dataset.icon)); });
@@ -4671,6 +4779,18 @@
         $('#tripStatusPick').innerHTML = toHtml(STATUSES.map(s => h`<label style="--dc:var(--c-${s.key})"><input type="radio" name="status" value="${s.key}"><span>${s.label}</span></label>`));
         $('#currencyList').innerHTML = toHtml(currencyList().map(c => h`<option value="${c.code}">${c.name}</option>`));
         applyTheme();
+
+        if (IS_DEMO) {
+            state = E.migrate(demoState());
+            docKey = LS_PREFIX + 'demo';
+            $('#savePill').dataset.action = 'demo-info';
+            bindEvents();
+            setupDrag();
+            applyRoute();
+            startSync();
+            toast('Demo: made-up trips to show how the planner works. Nothing you change here is saved.', { timeout: 6000 });
+            return;
+        }
 
         const embedded = readEmbedded();
         let fileState = null;
